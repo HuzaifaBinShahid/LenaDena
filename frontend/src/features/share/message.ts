@@ -1,6 +1,6 @@
 // The messages the share sheet sends for one entry or a whole account with a person. Pure (Vitest runs it): no
 // react-native. Written in the account owner's voice, speaking to the other person ("You owe me", "I owe you"), and
-// formatted for WhatsApp (*bold*, emoji, short sections) while staying readable as plain text in email or SMS.
+// formatted for WhatsApp (*bold*, _italic_, > quote, lists): short, with one emoji in the heading while staying readable as plain text in email or SMS.
 import { firstName, formatMoney as formatAppMoney } from "../../lib/format";
 import { remainingAmountOf, settledAmountOf } from "../ledger/amounts";
 import type { Person, TransactionItem } from "../ledger/types";
@@ -11,11 +11,9 @@ function formatMoney(minor: number, currency: string): string {
   return formatAppMoney(minor, currency).replace(/\u00a0/g, " ");
 }
 
-const RULE = "━━━━━━━━━━━━━━";
-const SIGNATURE = "Shared from LenaDena · give & take, kept clear";
-/** A statement lists at most this many open entries, then settled ones; the rest is summarised, not dropped silently. */
+const SIGNATURE = "_Sent via LenaDena_";
+/** A statement lists at most this many open entries; the rest, and the settled ones, are only counted. */
 const MAX_OPEN_LINES = 20;
-const MAX_SETTLED_LINES = 8;
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
 
@@ -43,13 +41,17 @@ function shortDay(value: string): string {
   return parts && MONTHS[parts.month] ? `${parts.day} ${MONTHS[parts.month]}` : value;
 }
 
-/** Who owes whom on one entry, in the owner's voice. `incoming` means the other person owes the owner. */
-function whoOwes(entry: Pick<TransactionItem, "direction">, amount: string): string {
-  return entry.direction === "incoming" ? `You owe me *${amount}*` : `I owe you *${amount}*`;
+/**
+ * Text a person typed, made safe to put inside WhatsApp formatting: one line, without the characters that would end
+ * the bold early. Inside an italic line the underscore goes too.
+ */
+function inline(value: string, italic = false): string {
+  return value.replace(italic ? /[*~`_]/g : /[*~`]/g, "").replace(/\s+/g, " ").trim();
 }
 
-function plain(entry: Pick<TransactionItem, "direction">, amount: string): string {
-  return entry.direction === "incoming" ? `You owe me ${amount}` : `I owe you ${amount}`;
+/** Who owes whom, in the owner's voice. `incoming` means the other person owes the owner. */
+function whoOwes(incoming: boolean, amount: string): string {
+  return incoming ? `*You owe me ${amount}*` : `*I owe you ${amount}*`;
 }
 
 export type EntryShareInput = {
@@ -67,46 +69,31 @@ export function entryShareTitle({ entry, personName }: EntryShareInput): string 
 /**
  * One entry, e.g.
  *
- *   Hi Ali 👋 Here's the note for *Coffee money*:
+ *   💸 *Coffee money*
+ *   _13 Sep 2026 · Expense_
  *
- *   🧾 *Coffee money*
- *   13 Sep 2026 · Expense
+ *   > *I owe you Rs 1,350*
+ *   > Rs 500 of Rs 1,850 paid        (only once something has been paid)
  *
- *   💰 Amount: *Rs 1,850*
- *   ✅ Paid so far: Rs 500          (only once something has been paid)
- *   ⏳ Still open: *Rs 1,350*
- *
- *   👉 I owe you *Rs 1,350*
- *
- *   ━━━━━━━━━━━━━━
- *   Shared from LenaDena · give & take, kept clear
+ *   _Sent via LenaDena_
  */
-export function buildEntryShareMessage({ entry, personName }: EntryShareInput): string {
-  const who = firstName(personName ?? entry.counterparty ?? "");
+export function buildEntryShareMessage({ entry }: Pick<EntryShareInput, "entry">): string {
   const total = formatMoney(entry.amountMinor, entry.currency);
   const paid = settledAmountOf(entry);
   const remaining = remainingAmountOf(entry);
   const open = entry.status !== "settled" && remaining > 0;
-  const kind = entry.kind === "loan" ? "Loan" : "Expense";
+  const loan = entry.kind === "loan";
 
-  const lines: string[] = [
-    who ? `Hi ${who} 👋 Here's the note for *${entry.title}*:` : `Here's the note for *${entry.title}*:`,
-    "",
-    `🧾 *${entry.title}*`,
-    `${shareDate(entry.eventDate)} · ${kind}`,
-    "",
-    `💰 Amount: *${total}*`,
-  ];
+  const lines: string[] = [`${loan ? "🤝" : "💸"} *${inline(entry.title)}*`, `_${shareDate(entry.eventDate)} · ${loan ? "Loan" : "Expense"}_`, ""];
   if (open) {
-    // The amount line already is what is open until something has been paid.
-    if (paid > 0) lines.push(`✅ Paid so far: ${formatMoney(paid, entry.currency)}`, `⏳ Still open: *${formatMoney(remaining, entry.currency)}*`);
-    lines.push("", `👉 ${whoOwes(entry, formatMoney(remaining, entry.currency))}`);
+    lines.push(`> ${whoOwes(entry.direction === "incoming", formatMoney(remaining, entry.currency))}`);
+    if (paid > 0) lines.push(`> ${formatMoney(paid, entry.currency)} of ${total} paid`);
   } else {
-    lines.push("✅ Settled in full", "", "🎉 All square on this one. Thank you!");
+    lines.push(`> *Settled in full* · ${total}`);
   }
   const note = entry.note?.trim();
-  if (note) lines.push("", `📝 ${note}`);
-  lines.push("", RULE, SIGNATURE);
+  if (note) lines.push("", note);
+  lines.push("", SIGNATURE);
   return lines.join("\n");
 }
 
@@ -114,8 +101,6 @@ export type StatementShareInput = {
   person: Pick<Person, "id" | "name"> & Partial<Person>;
   /** Every entry with them (open and settled), in any order. */
   entries: readonly TransactionItem[];
-  /** The account owner's name, for the "Huzaifa ⇄ Ali" line. */
-  ownerName?: string | undefined;
   /** The "as of" date; today when omitted. */
   now?: Date | undefined;
 };
@@ -129,58 +114,42 @@ export function statementShareTitle({ person, now }: Pick<StatementShareInput, "
 }
 
 /**
- * The whole account with one person: where you stand per currency, every open entry, then what is settled.
+ * The whole account with one person: where you stand per currency, then every open entry. Settled ones are counted.
  *
- *   📒 *Statement with Ali*
- *   Huzaifa ⇄ Ali · as of 10 Nov 2026
+ *   📊 *Statement* · 10 Nov 2026
  *
- *   *Where we stand*
- *   👉 You owe me *Rs 1,350*
+ *   > *You owe me Rs 3,150*
  *
- *   *Open entries* (2)
- *   • Camera rental · 8 Nov: You owe me Rs 4,500
- *   • Coffee money · 13 Sep: I owe you Rs 1,350
+ *   - Camera rental · you owe *Rs 4,500*
+ *   - Coffee money · I owe *Rs 1,350*
  *
- *   *Settled* (1)
- *   ✔️ Camera loan · 8 Sep: Rs 12,000
+ *   _1 settled · Sent via LenaDena_
  */
-export function buildStatementShareMessage({ person, entries, ownerName, now }: StatementShareInput): string {
-  const them = firstName(person.name) || person.name;
-  const me = firstName(ownerName ?? "");
+export function buildStatementShareMessage({ person, entries, now }: StatementShareInput): string {
   const sorted = [...entries].sort((left, right) => right.eventDate.localeCompare(left.eventDate) || right.createdAt.localeCompare(left.createdAt));
   const open = sorted.filter((entry) => entry.status !== "settled" && remainingAmountOf(entry) > 0);
-  const settled = sorted.filter((entry) => !open.includes(entry));
+  const settled = sorted.length - open.length;
   const summary = summarizePerson({ id: person.id, name: person.name, createdAt: person.createdAt ?? "" }, entries);
 
-  const lines: string[] = [`📒 *Statement with ${them}*`, `${me ? `${me} ⇄ ${them}` : `You ⇄ ${them}`} · as of ${asOf(now)}`, "", "*Where we stand*"];
+  const lines: string[] = [`📊 *Statement* · ${asOf(now)}`, ""];
   const standing = summary.balances.filter((balance) => balance.netMinor !== 0);
   if (standing.length === 0) {
-    lines.push(entries.length === 0 ? "Nothing tracked yet." : "✅ All square. Nothing is open.");
+    lines.push(entries.length === 0 ? "> Nothing tracked yet." : "> *All square. Nothing is open.*");
   } else {
     for (const balance of standing) {
-      const amount = formatMoney(Math.abs(balance.netMinor), balance.currency);
-      lines.push(balance.netMinor > 0 ? `👉 You owe me *${amount}*` : `👉 I owe you *${amount}*`);
+      lines.push(`> ${whoOwes(balance.netMinor > 0, formatMoney(Math.abs(balance.netMinor), balance.currency))}`);
     }
   }
 
   if (open.length > 0) {
-    lines.push("", `*Open entries* (${open.length})`);
+    lines.push("");
     for (const entry of open.slice(0, MAX_OPEN_LINES)) {
-      const left = formatMoney(remainingAmountOf(entry), entry.currency);
-      const partly = settledAmountOf(entry) > 0 ? ` (of ${formatMoney(entry.amountMinor, entry.currency)})` : "";
-      lines.push(`• ${entry.title} · ${shortDay(entry.eventDate)}: ${plain(entry, left)}${partly}`);
+      const who = entry.direction === "incoming" ? "you owe" : "I owe";
+      lines.push(`- ${inline(entry.title)} · ${who} *${formatMoney(remainingAmountOf(entry), entry.currency)}*`);
     }
     if (open.length > MAX_OPEN_LINES) lines.push(`…and ${open.length - MAX_OPEN_LINES} more open entries`);
   }
 
-  if (settled.length > 0) {
-    lines.push("", `*Settled* (${settled.length})`);
-    for (const entry of settled.slice(0, MAX_SETTLED_LINES)) {
-      lines.push(`✔️ ${entry.title} · ${shortDay(entry.eventDate)}: ${formatMoney(entry.amountMinor, entry.currency)}`);
-    }
-    if (settled.length > MAX_SETTLED_LINES) lines.push(`…and ${settled.length - MAX_SETTLED_LINES} older settled entries`);
-  }
-
-  lines.push("", RULE, SIGNATURE);
+  lines.push("", settled > 0 ? `_${settled} settled · Sent via LenaDena_` : SIGNATURE);
   return lines.join("\n");
 }

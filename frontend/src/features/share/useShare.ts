@@ -1,7 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { Share } from "react-native";
 import { useToast } from "@/components/ui/Toast";
-import { useLedger } from "@/features/ledger/LedgerProvider";
 import type { Person, TransactionItem } from "@/features/ledger/types";
 import { useAppLock } from "@/features/security/AppLockProvider";
 import { errorMessage } from "@/lib/api";
@@ -15,12 +14,10 @@ import { buildEntryShareMessage, buildStatementShareMessage, entryShareTitle, st
  * while one is open is ignored.
  */
 export function useShare() {
-  const { plan } = useLedger();
   const { runWithoutLocking } = useAppLock();
   const toast = useToast();
   const [sharing, setSharing] = useState<string | null>(null);
   const busy = useRef(false);
-  const ownerName = plan.user.name;
 
   const open = useCallback(async (key: string, title: string, message: string, dialogTitle: string) => {
     if (busy.current) return;
@@ -39,14 +36,14 @@ export function useShare() {
 
   const shareEntry = useCallback(
     (entry: TransactionItem, personName?: string) =>
-      open(`entry:${entry.id}`, entryShareTitle({ entry, personName }), buildEntryShareMessage({ entry, personName }), "Share entry"),
+      open(`entry:${entry.id}`, entryShareTitle({ entry, personName }), buildEntryShareMessage({ entry }), "Share entry"),
     [open],
   );
 
   const shareStatement = useCallback(
     (person: Pick<Person, "id" | "name"> & Partial<Person>, entries: readonly TransactionItem[]) =>
-      open(`statement:${person.id}`, statementShareTitle({ person }), buildStatementShareMessage({ person, entries, ownerName }), "Share statement"),
-    [open, ownerName],
+      open(`statement:${person.id}`, statementShareTitle({ person }), buildStatementShareMessage({ person, entries }), "Share statement"),
+    [open],
   );
 
   /** The words of a reminder, through the share sheet: for someone who gets no notifications, or when one can't be sent. */
