@@ -35,6 +35,11 @@ export type AppConfig = {
    * (SLOW_REQUEST_MS, default 1500, at least 100). Vercel stops a function after 10 seconds on the free plan.
    */
   slowRequestMs: number;
+  /**
+   * MCP_ENABLED=true serves the MCP endpoint at /mcp. Demo mode and non-production only until it has OAuth (see
+   * routes/mcp.ts).
+   */
+  mcpEnabled?: boolean;
 };
 
 const DEFAULT_SLOW_REQUEST_MS = 1500;
@@ -65,6 +70,7 @@ export function loadConfig(overrides: Partial<AppConfig> = {}): AppConfig {
   // A threshold is only a logging aid, so a bad value falls back to the default instead of stopping the API.
   const rawSlow = Number(overrides.slowRequestMs ?? process.env.SLOW_REQUEST_MS);
   const slowRequestMs = Number.isFinite(rawSlow) && rawSlow >= 100 ? Math.round(rawSlow) : DEFAULT_SLOW_REQUEST_MS;
+  const mcpEnabled = overrides.mcpEnabled ?? process.env.MCP_ENABLED === "true";
   const config: AppConfig = {
     nodeEnv,
     slowRequestMs,
@@ -82,6 +88,7 @@ export function loadConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     ...(operatorName ? { operatorName } : {}),
     ...(firebase ? { firebase } : {}),
     ...(rawFirebase && !firebase ? { firebaseInvalid: true } : {}),
+    ...(mcpEnabled ? { mcpEnabled: true } : {}),
   };
   if (!Number.isInteger(config.port) || config.port < 1 || config.port > 65535) {
     throw new Error("PORT must be an integer between 1 and 65535");
