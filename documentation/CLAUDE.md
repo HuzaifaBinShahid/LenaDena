@@ -136,6 +136,8 @@ Provider order in `_layout.tsx`: `GestureHandlerRootView > SafeAreaProvider > To
 - **Money**: integer minor units, percentages in basis points, totals per currency.
 - **Backend**: every route has TypeBox body/params/response schemas; throw `DomainError` subclasses; financial writes require `idempotency-key`. `exactOptionalPropertyTypes` is on — never pass `undefined` to optional SDK fields, spread conditionally.
 - **File uploads on native**: Expo replaces global `fetch` with `expo/fetch`, which throws "Unsupported FormDataPart implementation" for React Native `{ uri, name, type }` FormData parts. Native multipart uploads go through `XMLHttpRequest` (`postNativeForm` in `lib/api.ts`); keep `fetch` for web only.
+- **Going Home**: after a save use `goHome(tab?)` (`features/navigation`), never `router.replace("/")` on a screen opened from Home: that stacks a second live Home on the first and slows the app with every save.
+- **Formatting**: use the helpers in `lib/format.ts`; they reuse their Intl formatters (building one per row is slow).
 - **Typed routes**: dynamic `router.replace(stringVar)` needs an `Href` cast.
 - Expo Go lacks speech recognition and Face ID; OCR/speech/share intake need a dev build (`expo prebuild && expo run:ios`).
 
