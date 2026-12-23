@@ -1,26 +1,26 @@
-import { createElement, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createElement, memo, useCallback, useMemo, useRef, useState } from "react";
 import type { LayoutChangeEvent } from "react-native";
-import { AppState, ScrollView, Text as NativeText, useWindowDimensions, View } from "react-native";
-import { router, type Href } from "expo-router";
+import { ScrollView, Text as NativeText, useWindowDimensions, View } from "react-native";
+import { router } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
 import { AreaChart, CHART, type AreaChartProps } from "@/components/charts/AreaChart";
 import { EmptyState } from "@/components/layout/EmptyState";
+import { useGrowingCount } from "@/components/layout/NearEnd";
 import { SectionHeader } from "@/components/layout/SectionHeader";
 import { Button } from "@/components/ui/Button";
 import { CategoryCard } from "@/components/ui/CategoryCard";
-import { EntryTile } from "@/components/ui/EntryTile";
 import { GroupAvatar } from "@/components/ui/GroupAvatar";
 import { Icon } from "@/components/ui/Icon";
-import { LedgerList, LedgerRow } from "@/components/ui/LedgerRow";
-import { SettleActions } from "@/components/ui/SettleActions";
+import { LedgerList } from "@/components/ui/LedgerRow";
 import { SettleEntryModal, type SettleMode } from "@/components/ui/SettleEntryModal";
 import { Spinner } from "@/components/ui/Spinner";
 import { useToast } from "@/components/ui/Toast";
 import { TopTabs } from "@/components/ui/TopTabs";
 import { Touch } from "@/components/ui/Touch";
 import { ActivityFilterSheet, type BalanceChoice } from "@/features/home/ActivityFilterSheet";
+import { ActivityRow } from "@/features/home/ActivityRow";
 import type { HomeTabProps } from "@/features/home/tab-props";
 import {
   activeFilterCount,
@@ -42,16 +42,16 @@ import {
   type ActivityQuery,
   type Category,
 } from "@/features/ledger/activity";
-import { useLedger } from "@/features/ledger/LedgerProvider";
+import { useLedgerActions, useLedgerPlan } from "@/features/ledger/LedgerProvider";
 import { remainingAmountOf, settledAmountOf } from "@/features/ledger/amounts";
 import { getPlanState } from "@/features/ledger/planState";
-import { canChange } from "@/features/ledger/editRules";
-import { describeTransaction, personLink } from "@/features/ledger/rowCopy";
 import { useShare } from "@/features/share/useShare";
 import type { TransactionDirection, TransactionItem, TransactionKind, TransactionStatus } from "@/features/ledger/types";
 import { errorMessage } from "@/lib/api";
 import { chartX } from "@/lib/curve";
-import { formatMoney, formatSignedMoney, relativeDayLabel, todayDate } from "@/lib/format";
+import { formatMoney, formatSignedMoney, relativeDayLabel } from "@/lib/format";
+import { takeRows } from "@/lib/growingList";
+import { useToday } from "@/lib/useToday";
 import { layout } from "@/theme/layout";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
 // Static tokens are for the header panel only: it is the brand's dark shell in both themes.
@@ -61,11 +61,6 @@ const AXIS = { height: 32, labelWidth: 44, selectedWidth: 96, clearance: 70 } as
 const CATEGORY_SNAP = 148;
 /** Where a dark shell meets the dark canvas (dark mode only). */
 const SHELL_EDGE = "rgba(181,165,255,0.16)";
-
-/** Saved people live at /person/[id]. The cast keeps typed routes happy until that route is generated. */
-function openPerson(id: string) {
-  router.push(`/person/${encodeURIComponent(id)}` as Href);
-}
 
 const PERIOD_TABS: { key: ActivityPeriod; label: string }[] = [
   { key: "week", label: "Week" },
@@ -100,10 +95,11 @@ function isGroupScope(scope: string) {
   return scope !== "all" && scope !== "personal";
 }
 
-export function ActivityView({ onAddEntry }: HomeTabProps) {
-  const { plan, connection, refresh, settlePersonalTransaction } = useLedger();
-  const { shareEntry, sharing } = useShare();
+export const ActivityView = memo(function ActivityView({ onAddEntry }: HomeTabProps) {
   const { colors: c } = useTheme();
+  const { plan, connection } = useLedgerPlan();
+  const { refresh, settlePersonalTransaction } = useLedgerActions();
+  const { shareEntry, sharing } = useShare();
   const styles = useStyles();
   const toast = useToast();
   const reduceMotion = useReducedMotion();
@@ -119,18 +115,12 @@ export function ActivityView({ onAddEntry }: HomeTabProps) {
   const [currencyChoice, setCurrencyChoice] = useState<string | null>(null);
   const [selection, setSelection] = useState<{ key: string; index: number } | null>(null);
   const [settlingId, setSettlingId] = useState<string | null>(null);
+  const settling = useRef(false);
   const [settleMode, setSettleMode] = useState<SettleMode | null>(null);
   const [settlementTarget, setSettlementTarget] = useState<TransactionItem | null>(null);
   const [sheetVisible, setSheetVisible] = useState(false);
-  const [today, setToday] = useState(todayDate);
+  const today = useToday();
   const [chartWidth, setChartWidth] = useState(0);
-
-  useEffect(() => {
-    const subscription = AppState.addEventListener("change", (state) => {
-      if (state === "active") setToday(todayDate());
-    });
-    return () => subscription.remove();
-  }, []);
 
   const planState = getPlanState(plan, connection);
   const loading = planState === "loading";
@@ -166,6 +156,8 @@ export function ActivityView({ onAddEntry }: HomeTabProps) {
 
   // Selection belongs to one query; any change of side, window, currency or filter snaps back to the peak.
   const queryKey = [side, period, currency, scope, kind, status].join("|");
+  const { count: drawnRows, hasMore, showMore } = useGrowingCount(listItems.length, `${queryKey}|${listSides}`);
+  const shownDays = useMemo(() => takeRows(days, drawnRows), [days, drawnRows]);
   const count = series.values.length;
   const rawIndex = selection?.key === queryKey ? selection.index : series.peakIndex;
   const activeIndex = rawIndex === null || count === 0 ? null : Math.min(count - 1, Math.max(0, rawIndex));
@@ -210,8 +202,9 @@ export function ActivityView({ onAddEntry }: HomeTabProps) {
   const toggleScope = (key: string) => setScope((current) => (current === key ? "all" : key));
 
   // One path for both buttons: no amount settles everything still open, an amount records a part payment.
-  const settleEntry = (item: TransactionItem, amountMinor?: number) => {
-    if (settlingId) return;
+  const settleEntry = useCallback((item: TransactionItem, amountMinor?: number) => {
+    if (settling.current) return;
+    settling.current = true;
     const counterparty = item.counterparty?.trim() || "them";
     const remaining = remainingAmountOf(item);
     const left = amountMinor === undefined ? 0 : Math.max(0, remaining - amountMinor);
@@ -228,10 +221,11 @@ export function ActivityView({ onAddEntry }: HomeTabProps) {
       })
       .catch((error: unknown) => toast.error("Couldn't settle the entry", errorMessage(error)))
       .finally(() => {
+        settling.current = false;
         setSettlingId(null);
         setSettleMode(null);
       });
-  };
+  }, [settlePersonalTransaction, toast]);
 
   // ---------------------------------------------------------------------------
   // Chart state and overlay (loading / offline / A no transactions / C filters / B empty window)
@@ -587,95 +581,36 @@ export function ActivityView({ onAddEntry }: HomeTabProps) {
   } else {
     history = (
       <View style={styles.days}>
-        {days.map((day) => (
+        {shownDays.map((day, dayIndex) => (
           <View key={day.date}>
             <View style={styles.dayHeader}>
               {createElement(NativeText, { accessibilityRole: "header", numberOfLines: 1, style: styles.dayLabel }, relativeDayLabel(day.date, today))}
-              {createElement(NativeText, { numberOfLines: 1, style: styles.dayCount }, plural(day.items.length, "entry", "entries"))}
+              {createElement(NativeText, { numberOfLines: 1, style: styles.dayCount }, plural(days[dayIndex]?.items.length ?? day.items.length, "entry", "entries"))}
             </View>
             <LedgerList>
-              {day.items.map((item, index) => {
-                const copy = describeTransaction(item, { context: "activity", today });
-                const person = personLink(item, peopleById);
-                const key = `${item.source}-${item.id}`;
-                const row = {
-                  // The ring cuts the corner badge into the list surface (LedgerList paints `raised`).
-                  leading: <EntryTile icon={copy.tile.icon} tone={copy.tile.tone} badge={copy.tile.badge} ringColor={c.raised} />,
-                  title: copy.title,
-                  subtitle: item.editedAt ? `${copy.subtitle} · Edited` : copy.subtitle,
-                  amount: copy.amount,
-                  status: copy.status,
-                  divider: index > 0,
-                  accessibilityLabel: copy.accessibilityLabel,
-                };
-                if (!copy.canSettle) {
-                  // A row is either pressable or carries footer buttons, so only rows without "Mark settled" open the person.
-                  if (person) return <LedgerRow key={key} {...row} onPress={() => openPerson(person.id)} chevron accessibilityHint={person.hint} />;
-                  // A group expense the person may change opens its edit screen.
-                  if (item.source === "group" && item.kind === "expense" && canChange(item)) {
-                    return <LedgerRow key={key} {...row} onPress={() => router.push({ pathname: "/expense/new", params: { expenseId: item.id } })} chevron accessibilityHint="Change or delete this expense" />;
-                  }
-                  return <LedgerRow key={key} {...row} />;
-                }
-                return (
-                  <LedgerRow
-                    key={key}
-                    {...row}
-                    footerFlush
-                    footer={(
-                      <View style={styles.rowActions}>
-                        <SettleActions
-                          title={copy.title}
-                          loading={settlingId === item.id}
-                          onSettle={() => settleEntry(item)}
-                          onCustom={() => setSettlementTarget(item)}
-                        />
-                        {person ? (
-                          <Button
-                            label={person.label}
-                            icon="person-circle"
-                            size="md"
-                            variant="ghost"
-                            onPress={() => openPerson(person.id)}
-                            accessibilityHint={person.hint}
-                          />
-                        ) : null}
-                        <View style={styles.pairRow}>
-                          {item.canEdit ? (
-                            <View style={styles.pairCell}>
-                              <Button
-                                label="Edit"
-                                icon="edit"
-                                size="md"
-                                variant="soft"
-                                fullWidth
-                                onPress={() => router.push({ pathname: "/transaction/new", params: { id: item.id } })}
-                                accessibilityHint={`Change or delete ${copy.title}`}
-                              />
-                            </View>
-                          ) : null}
-                          <View style={styles.pairCell}>
-                            <Button
-                              label="Share"
-                              icon="share"
-                              size="md"
-                              variant="soft"
-                              fullWidth
-                              loading={sharing === `entry:${item.id}`}
-                              onPress={() => void shareEntry(item, item.counterparty)}
-                              accessibilityHint={`Opens the share sheet with a message about ${copy.title}`}
-                            />
-                          </View>
-                        </View>
-                      </View>
-                    )}
-                  />
-                );
-              })}
+              {day.items.map((item, index) => (
+                <ActivityRow
+                  key={`${item.source}-${item.id}`}
+                  item={item}
+                  today={today}
+                  divider={index > 0}
+                  people={peopleById}
+                  settling={settlingId === item.id}
+                  sharing={sharing === `entry:${item.id}`}
+                  onSettle={settleEntry}
+                  onCustom={setSettlementTarget}
+                  onShare={shareEntry}
+                />
+              ))}
             </LedgerList>
           </View>
         ))}
-        {period !== "all" && olderCount > 0 ? (
+        {hasMore ? (
+          <View style={styles.olderFooter}>
+            <Button label="Show more" icon="chevron-down" iconSide="right" variant="ghost" size="sm" onPress={showMore} />
+          </View>
+        ) : null}
+        {!hasMore && period !== "all" && olderCount > 0 ? (
           <View style={styles.olderFooter}>
             {createElement(NativeText, { style: styles.olderLabel }, plural(olderCount, "older entry", "older entries"))}
             <Button label="Show all time" icon="calendar" variant="ghost" size="sm" onPress={() => setPeriod("all")} />
@@ -745,7 +680,7 @@ export function ActivityView({ onAddEntry }: HomeTabProps) {
       />
     </View>
   );
-}
+});
 
 const useStyles = makeStyles((c, { isDark }) => ({
   panel: {
@@ -993,17 +928,6 @@ const useStyles = makeStyles((c, { isDark }) => ({
     letterSpacing: 0.8,
     textTransform: "uppercase",
     color: c.slate,
-  },
-  rowActions: {
-    gap: 8,
-  },
-  // Edit and Share share one line, half the width each.
-  pairRow: {
-    flexDirection: "row",
-    gap: 8,
-  },
-  pairCell: {
-    flex: 1,
   },
   olderFooter: {
     marginTop: 4,

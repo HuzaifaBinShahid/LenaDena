@@ -1,7 +1,8 @@
-import { createElement, useMemo, useState } from "react";
+import { createElement, useCallback, useMemo, useState } from "react";
 import { StyleSheet, Text as NativeText, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { EmptyState } from "@/components/layout/EmptyState";
+import { useGrowingCount } from "@/components/layout/NearEnd";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionHeader } from "@/components/layout/SectionHeader";
 import { BalanceChip } from "@/components/people/BalanceChip";
@@ -19,7 +20,7 @@ import { SettleActions } from "@/components/ui/SettleActions";
 import { SettleEntryModal, type SettleMode } from "@/components/ui/SettleEntryModal";
 import { Spinner } from "@/components/ui/Spinner";
 import { useToast } from "@/components/ui/Toast";
-import { useLedger } from "@/features/ledger/LedgerProvider";
+import { useLedgerActions, useLedgerPlan } from "@/features/ledger/LedgerProvider";
 import { remainingAmountOf, settledAmountOf } from "@/features/ledger/amounts";
 import { getPlanState } from "@/features/ledger/planState";
 import type { Person, TransactionItem } from "@/features/ledger/types";
@@ -39,6 +40,7 @@ import { usePersonInvite } from "@/features/people/usePersonInvite";
 import { useShare } from "@/features/share/useShare";
 import { errorMessage } from "@/lib/api";
 import { dateToIso, formatDayMonth, formatLongDate, formatMoney, formatMonth, todayDate } from "@/lib/format";
+import { takeRows } from "@/lib/growingList";
 import { makeStyles } from "@/theme/ThemeProvider";
 import { colors } from "@/theme/tokens";
 
@@ -51,7 +53,8 @@ function plural(count: number, one: string, many: string) {
 /** A person's page: who they are, where you stand (in plain words), and every entry with them by month. */
 export default function PersonScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { plan, connection, refresh, settlePersonalTransaction, settlePersonalTransactions } = useLedger();
+  const { plan, connection } = useLedgerPlan();
+  const { refresh, settlePersonalTransaction, settlePersonalTransactions } = useLedgerActions();
   const { shareEntry, sharing } = useShare();
   const toast = useToast();
   const styles = useStyles();
@@ -70,9 +73,10 @@ export default function PersonScreen() {
     [people, person, transactions],
   );
   const summary = useMemo(() => (person ? summarizePerson(person, entries) : null), [entries, person]);
-  const months = useMemo(() => groupEntriesByMonth(entries), [entries]);
   const openEntries = useMemo(() => entries.filter((item) => item.status !== "settled"), [entries]);
   const today = todayDate();
+  const personName = person?.name ?? "";
+  const shareWithPerson = useCallback((item: TransactionItem) => void shareEntry(item, personName), [personName, shareEntry]);
 
   if (!person || !summary) {
     const loading = planState === "loading";
@@ -172,17 +176,7 @@ export default function PersonScreen() {
             />
           </LedgerList>
         ) : (
-          <View style={shape.months}>
-            {months.map((month) => (
-              <View key={month.month || "undated"}>
-                <View style={shape.monthHeader}>
-                  {createElement(NativeText, { accessibilityRole: "header", numberOfLines: 1, style: styles.monthLabel }, month.month ? formatMonth(month.month, "long", true) : "Undated")}
-                  {createElement(NativeText, { numberOfLines: 1, style: styles.monthCount }, plural(month.items.length, "entry", "entries"))}
-                </View>
-                <EntryList items={month.items} today={today} settlingId={settlingId} sharingId={sharing} onSettle={settle} onCustom={setSettleTarget} onShare={(item) => void shareEntry(item, person.name)} />
-              </View>
-            ))}
-          </View>
+          <EntryMonths personId={person.id} entries={entries} today={today} settlingId={settlingId} sharingId={sharing} onSettle={settle} onCustom={setSettleTarget} onShare={shareWithPerson} />
         )}
       </View>
 
@@ -277,6 +271,28 @@ function InviteSection({ person }: { person: Person }) {
           )}
         />
       </InviteCard>
+    </View>
+  );
+}
+
+/** Their history by month, drawn in parts: it sits inside the screen's scroll view, which says when more is needed. */
+function EntryMonths({ personId, entries, ...rows }: { personId: string; entries: readonly TransactionItem[] } & Omit<EntryListProps, "items">) {
+  const styles = useStyles();
+  const months = useMemo(() => groupEntriesByMonth(entries), [entries]);
+  const { count, hasMore, showMore } = useGrowingCount(entries.length, personId);
+  const shown = useMemo(() => takeRows(months, count), [count, months]);
+  return (
+    <View style={shape.months}>
+      {shown.map((month, index) => (
+        <View key={month.month || "undated"}>
+          <View style={shape.monthHeader}>
+            {createElement(NativeText, { accessibilityRole: "header", numberOfLines: 1, style: styles.monthLabel }, month.month ? formatMonth(month.month, "long", true) : "Undated")}
+            {createElement(NativeText, { numberOfLines: 1, style: styles.monthCount }, plural(months[index]?.items.length ?? month.items.length, "entry", "entries"))}
+          </View>
+          <EntryList items={month.items} {...rows} />
+        </View>
+      ))}
+      {hasMore ? <Button label="Show more" icon="chevron-down" iconSide="right" variant="ghost" size="sm" onPress={showMore} /> : null}
     </View>
   );
 }
