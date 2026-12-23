@@ -12,7 +12,7 @@ import { useToast } from "@/components/ui/Toast";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { describeAuthError } from "@/features/auth/authErrors";
 import { PASSWORD_MAX_BYTES } from "@/features/auth/password";
-import { useLedger } from "@/features/ledger/LedgerProvider";
+import { useLedgerPlan } from "@/features/ledger/LedgerProvider";
 import { useAppLock } from "@/features/security/AppLockProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 
@@ -23,7 +23,7 @@ import { useTheme } from "@/theme/ThemeProvider";
 export default function EnableBiometricScreen() {
   const { session, confirmPassword } = useAuth();
   const { capability, enableBiometricSignIn } = useAppLock();
-  const { plan } = useLedger();
+  const { plan } = useLedgerPlan();
   const { colors: c } = useTheme();
   const toast = useToast();
   const [password, setPassword] = useState("");

@@ -16,7 +16,7 @@ import { TopTabs } from "@/components/ui/TopTabs";
 import { useToast } from "@/components/ui/Toast";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { goToSignIn } from "@/features/auth/navigation";
-import { useLedger } from "@/features/ledger/LedgerProvider";
+import { useLedgerActions, useLedgerPlan } from "@/features/ledger/LedgerProvider";
 import { usePreferences } from "@/features/preferences/PreferencesProvider";
 import { useAppLock } from "@/features/security/AppLockProvider";
 import { authenticationFailureMessage, LOCK_DELAYS, lockDelayLabel, isLockDelay } from "@/features/security/lock-policy";
@@ -33,7 +33,8 @@ import { useTheme } from "@/theme/ThemeProvider";
 const SHELL_EDGE = "rgba(181,165,255,0.16)";
 
 export default function SettingsScreen() {
-  const { plan, updateProfile } = useLedger();
+  const { plan } = useLedgerPlan();
+  const { updateProfile } = useLedgerActions();
   const { configured, session, signOut } = useAuth();
   const { runWithoutLocking } = useAppLock();
   const toast = useToast();

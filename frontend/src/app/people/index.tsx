@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/Input";
 import { LedgerList } from "@/components/ui/LedgerRow";
 import { Screen } from "@/components/ui/Screen";
 import { Spinner } from "@/components/ui/Spinner";
-import { useLedger } from "@/features/ledger/LedgerProvider";
+import { useLedgerActions, useLedgerPlan } from "@/features/ledger/LedgerProvider";
 import { getPlanState } from "@/features/ledger/planState";
 import { peopleTotals, searchPeople, sortPeopleForList, type PersonSummary } from "@/features/people/people";
 import { addBalanceHref, personFormHref, personHref } from "@/features/people/routes";
@@ -24,7 +24,8 @@ function plural(count: number, one: string, many: string) {
 
 /** People: everyone you keep individual balances with, open balances first, with search and a quick add. */
 export default function PeopleScreen() {
-  const { plan, connection, refresh } = useLedger();
+  const { plan, connection } = useLedgerPlan();
+  const { refresh } = useLedgerActions();
   const styles = useStyles();
   const summaries = usePeopleSummaries();
   const [query, setQuery] = useState("");

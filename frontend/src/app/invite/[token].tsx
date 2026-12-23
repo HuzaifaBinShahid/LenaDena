@@ -7,13 +7,13 @@ import { Button } from "@/components/ui/Button";
 import { Screen } from "@/components/ui/Screen";
 import { useToast } from "@/components/ui/Toast";
 import { useAuth } from "@/features/auth/AuthProvider";
-import { useLedger } from "@/features/ledger/LedgerProvider";
+import { useLedgerActions } from "@/features/ledger/LedgerProvider";
 import { errorMessage } from "@/lib/api";
 
 export default function AcceptInviteScreen() {
   const { token } = useLocalSearchParams<{ token: string }>();
   const { configured, session } = useAuth();
-  const { acceptInvite } = useLedger();
+  const { acceptInvite } = useLedgerActions();
   const toast = useToast();
   const [joining, setJoining] = useState(false);
 

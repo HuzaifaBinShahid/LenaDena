@@ -14,7 +14,7 @@ import { Spinner } from "@/components/ui/Spinner";
 import { useToast } from "@/components/ui/Toast";
 import { groupSkin } from "@/features/groups/groupSkin";
 import { useGroupInvite } from "@/features/groups/useGroupInvite";
-import { useLedger } from "@/features/ledger/LedgerProvider";
+import { useLedgerActions, useLedgerPlan } from "@/features/ledger/LedgerProvider";
 import { getPlanState } from "@/features/ledger/planState";
 import { useAppLock } from "@/features/security/AppLockProvider";
 import { goHome } from "@/features/navigation/goHome";
@@ -28,7 +28,8 @@ const SCREEN_GUTTER = 18;
 
 export default function ClaimPaymentScreen() {
   const { groupId } = useLocalSearchParams<{ groupId?: string }>();
-  const { plan, connection, claimSettlement } = useLedger();
+  const { plan, connection } = useLedgerPlan();
+  const { claimSettlement } = useLedgerActions();
   const { runWithoutLocking } = useAppLock();
   const toast = useToast();
   const { isDark } = useTheme();

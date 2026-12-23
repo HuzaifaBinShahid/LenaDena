@@ -26,7 +26,7 @@ import { groupSkin } from "@/features/groups/groupSkin";
 import { allocationsFromShares, deleteExpenseWarning, expenseBlockedText, minorToInput, receiptChange, receiptDraft, shownReceipt, withNewReceipt, withoutReceipt, type ReceiptDraft } from "@/features/ledger/editRules";
 import { getPlanState } from "@/features/ledger/planState";
 import { calculateShares } from "@/features/ledger/split";
-import { useLedger } from "@/features/ledger/LedgerProvider";
+import { useLedgerActions, useLedgerPlan } from "@/features/ledger/LedgerProvider";
 import type { ExpenseDetail, SplitMethod } from "@/features/ledger/types";
 import { useAppLock } from "@/features/security/AppLockProvider";
 import { errorMessage } from "@/lib/api";
@@ -57,7 +57,8 @@ const SCREEN_GUTTERS = 36;
 export default function NewExpenseScreen() {
   const params = useLocalSearchParams<{ groupId?: string; receiptUri?: string; expenseId?: string }>();
   const editingId = typeof params.expenseId === "string" && params.expenseId ? params.expenseId : undefined;
-  const { plan, connection, createExpense, getExpense, updateExpense, deleteExpense } = useLedger();
+  const { plan, connection } = useLedgerPlan();
+  const { createExpense, getExpense, updateExpense, deleteExpense } = useLedgerActions();
   const { speechLocale } = usePreferences();
   const { colors: c, isDark } = useTheme();
   const { width: windowWidth } = useWindowDimensions();

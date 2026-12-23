@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { DashedOutline } from "@/components/ui/DashedOutline";
 import { Icon } from "@/components/ui/Icon";
 import { Touch } from "@/components/ui/Touch";
-import { useLedger } from "@/features/ledger/LedgerProvider";
+import { useLedgerActions, useLedgerPlan } from "@/features/ledger/LedgerProvider";
 import { getPlanState } from "@/features/ledger/planState";
 import { shortNames, sortPeopleForList, standingLine, type PersonSummary } from "@/features/people/people";
 import { peopleHref, personFormHref, personHref } from "@/features/people/routes";
@@ -35,7 +35,8 @@ function avatarStatus(summary: PersonSummary): PersonAvatarStatus {
  * rest A→Z. It brings its own 20pt gutters; the scroller runs to the column edges.
  */
 export function PeopleStrip() {
-  const { plan, connection, refresh } = useLedger();
+  const { plan, connection } = useLedgerPlan();
+  const { refresh } = useLedgerActions();
   const styles = useStyles();
   const summaries = usePeopleSummaries();
   const sorted = useMemo(() => sortPeopleForList(summaries), [summaries]);
