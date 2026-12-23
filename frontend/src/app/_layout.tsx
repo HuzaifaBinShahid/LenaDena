@@ -6,6 +6,7 @@ import { Manrope_700Bold } from "@expo-google-fonts/manrope/700Bold";
 import { Manrope_800ExtraBold } from "@expo-google-fonts/manrope/800ExtraBold";
 import { useFonts } from "expo-font";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { AppState } from "react-native";
 import { Stack, usePathname, useRouter, type Href } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -19,6 +20,7 @@ import { PreferencesProvider } from "@/features/preferences/PreferencesProvider"
 import { PushBridge } from "@/features/push/PushBridge";
 import { AppLockProvider } from "@/features/security/AppLockProvider";
 import { ToastProvider } from "@/components/ui/Toast";
+import { resetDateFormatters } from "@/lib/format";
 import { useTheme } from "@/theme/ThemeProvider";
 import { colors } from "@/theme/tokens";
 
@@ -42,6 +44,14 @@ export default function RootLayout() {
     if (nativeSplashHidden.current) return;
     nativeSplashHidden.current = true;
     void SplashScreen.hideAsync().catch(() => undefined);
+  }, []);
+
+  // The phone's language or time zone may have changed while the app was in the background.
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") resetDateFormatters();
+    });
+    return () => subscription.remove();
   }, []);
 
   if (!fontsLoaded && !fontError) return null;
