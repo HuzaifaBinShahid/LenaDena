@@ -14,7 +14,7 @@ export type PageContact = {
 };
 
 /** Shown on both pages. Change it whenever the policy text changes in a way people should know about. */
-export const POLICY_UPDATED = "18 November 2026";
+export const POLICY_UPDATED = "23 December 2026";
 
 export type PagePath = "/privacy" | "/delete-account";
 
@@ -67,6 +67,12 @@ li{margin:.3rem 0}
 .card h2{margin-top:.25rem;font-size:1.15rem}
 .card ul,.card ol{padding-left:1.2rem}
 .warn{border-color:var(--violet);background:var(--violet-soft)}
+form{margin:1.5rem 0}
+label{display:block;margin:1rem 0;font-weight:700}
+input{display:block;width:100%;margin-top:.35rem;padding:.75rem 1rem;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:.8rem}
+button{width:100%;margin:.4rem 0;padding:.85rem 1rem;font:inherit;font-weight:700;color:#fff;background:#6848e6;border:1px solid #6848e6;border-radius:.8rem;cursor:pointer}
+button.quiet{color:var(--ink);background:transparent;border-color:var(--line)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
 footer{border-top:1px solid var(--line);padding-top:1.25rem;padding-bottom:2.5rem;color:var(--slate);font-size:.9rem}
 footer a{margin-right:1rem}
 `;
@@ -74,9 +80,11 @@ footer a{margin-right:1rem}
 type PageParts = {
   title: string;
   description: string;
-  path: PagePath;
+  path: PagePath | "/oauth/consent";
   /** Trusted HTML written in this repository, with any configured value already escaped. */
   body: string;
+  /** More trusted HTML for the head. */
+  head?: string;
 };
 
 export function renderPage(page: PageParts, contact: PageContact): string {
@@ -90,7 +98,7 @@ export function renderPage(page: PageParts, contact: PageContact): string {
 <meta name="description" content="${escapeHtml(page.description)}">
 <title>${escapeHtml(page.title)} · LenaDena</title>
 <link rel="icon" href="data:,">
-<style>${STYLE}</style>
+<style>${STYLE}</style>${page.head ?? ""}
 </head>
 <body>
 <header>
