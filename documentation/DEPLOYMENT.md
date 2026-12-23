@@ -85,6 +85,18 @@ To be told when it breaks, point a free uptime monitor at it (UptimeRobot, Bette
 
 **Reading the logs** (Vercel -> the project -> Logs, or `vercel logs`): every request is one line, `request`, with `route`, `status`, `ms` (the whole request) and `upstreamMs` (time spent waiting on the database, Supabase Auth and Firebase). Search for `slow request` (took at least `SLOW_REQUEST_MS`, default 1500) and `failed call to another service` first; the `upstream` field lists the slowest calls, for example `db rpc app_get_plan 212ms`, `auth user 640ms`, `fcm send 180ms`. If `ms` is large and `upstreamMs` is small the time went here (a cold start, a big response); if they are close, it went to the other service. Set `SLOW_REQUEST_MS` in Vercel to change the threshold.
 
+### Assistants (MCP) with real accounts
+
+Off until every step is done. Supabase's OAuth server is in beta and has no separate charge.
+
+1. Apply `supabase/migrations/202612230018_assistants_only_through_api.sql` first: it keeps an assistant's token away from the tables.
+2. Supabase -> Authentication -> URL Configuration: change the Site URL from `lenadena://` to `https://lena-dena-backend.vercel.app` (Supabase builds the approval address from it). Keep `lenadena://**` in the redirect list: the app names its own address in every email it asks for.
+3. Supabase -> Authentication -> OAuth Server: enable it, set the authorization path to `/oauth/consent`, and allow dynamic client registration (assistants register themselves; people still approve each one).
+4. Vercel: `MCP_ENABLED=true`, `PUBLIC_API_URL=https://lena-dena-backend.vercel.app`, and check that `SUPABASE_PUBLISHABLE_KEY` is set. Redeploy.
+5. Check: `curl -i -X POST https://lena-dena-backend.vercel.app/mcp` answers 401 with a `www-authenticate` header. Then add that address as a custom connector in the assistant. Test a sign-up and a password-reset email from the app as well, because of step 2.
+
+To switch it off: remove `MCP_ENABLED` and disable the OAuth server.
+
 ### Privacy policy and account deletion pages
 
 Both stores ask for two public web addresses. The API serves them, with no sign-in and no script:
