@@ -15,6 +15,7 @@ import type {
   GroupPeople,
   Invitation,
   InviteLink,
+  Member,
   Person,
   Plan,
   SettlementStatus,
@@ -22,6 +23,19 @@ import type {
   UpdatePersonalTransactionInput,
   UpdatePersonInput,
 } from "@/features/ledger/types";
+import {
+  withEditedEntry,
+  withGroup,
+  withGroupName,
+  withNewEntry,
+  withoutGroup,
+  withoutPerson,
+  withoutSettlement,
+  withoutTransaction,
+  withPayment,
+  withPerson,
+  withUser,
+} from "@/features/ledger/planPatches";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { APP_DOWNLOAD_URL } from "@/features/people/invite";
 import type { NudgeStatus } from "@/features/push/pushRules";
@@ -111,6 +125,8 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
   const [connection, setConnection] = useState<ConnectionState>("loading");
   const userId = session?.user.id;
   const activeUserId = useRef(userId);
+  const latestRefresh = useRef(0);
+  const writesInProgress = useRef(0);
 
   // Never show one account's balances to the next account that signs in on this device.
   useEffect(() => {
@@ -123,9 +139,14 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(async () => {
     const requestedFor = activeUserId.current;
+    // Reloads can overlap. Only the newest counts: an older one may have been read before the last save. One that lands
+    // during a save is dropped too: it may already hold that change, which would then be applied twice. `save` reloads after.
+    latestRefresh.current += 1;
+    const request = latestRefresh.current;
+    const outdated = () => activeUserId.current !== requestedFor || latestRefresh.current !== request || writesInProgress.current > 0;
     try {
       const value = await apiRequest<Plan>("/v1/me/plan");
-      if (activeUserId.current !== requestedFor) return;
+      if (outdated()) return;
       // An API without People (older deploy) still yields a complete plan.
       setPlan({ ...value, people: value.people ?? [] });
       setConnection("live");
@@ -134,7 +155,7 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
         .then((items) => { if (activeUserId.current === requestedFor) setInvitations(Array.isArray(items) ? items : []); })
         .catch(() => { if (activeUserId.current === requestedFor) setInvitations([]); });
     } catch (error) {
-      if (activeUserId.current !== requestedFor) return;
+      if (outdated()) return;
       // A deleted or revoked account keeps a signed-looking session until it expires. Confirm with Supabase
       // before leaving for sign-in, so an API or network hiccup never signs a valid account out.
       if (configured && supabase && error instanceof ApiError && error.status === 401) {
@@ -153,44 +174,58 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
     if (!configured || (ready && session)) void refresh();
   }, [configured, ready, refresh, session]);
 
-  const createGroup = useCallback(async (input: CreateGroupInput) => {
+  /**
+   * Runs a write, then shows what it changed and reloads the plan in the background, so the caller continues as soon
+   * as the server has confirmed. A failed write rejects and changes nothing, but still reloads, because a reload may
+   * have been dropped meanwhile. If another account signed in, the change is not applied to its plan.
+   */
+  const save = useCallback(async <T,>(write: () => Promise<T>, patch?: (plan: Plan, result: T) => Plan): Promise<T> => {
     const requestedFor = activeUserId.current;
-    const group = await apiRequest<Plan["groups"][number]>("/v1/groups", {
+    writesInProgress.current += 1;
+    try {
+      const result = await write();
+      if (patch && activeUserId.current === requestedFor) setPlan((current) => patch(current, result));
+      return result;
+    } finally {
+      writesInProgress.current -= 1;
+      if (!configured || activeUserId.current) void refresh();
+    }
+  }, [configured, refresh]);
+
+  const createGroup = useCallback(async (input: CreateGroupInput) => {
+    await save(() => apiRequest<Group>("/v1/groups", {
       method: "POST",
       body: input,
       idempotencyKey: newIdempotencyKey(),
-    });
-    if (activeUserId.current !== requestedFor) return;
-    setPlan((current) => ({ ...current, groups: [group, ...current.groups] }));
-  }, []);
+    }), withGroup);
+  }, [save]);
 
   const createExpense = useCallback(async (input: CreateExpenseInput) => {
     const receiptUri = input.receiptUri ? await uploadPrivateImage("receipt", input.receiptUri) : undefined;
-    await apiRequest("/v1/expenses", {
+    await save(() => apiRequest("/v1/expenses", {
       method: "POST",
       body: { ...input, receiptUri },
       idempotencyKey: newIdempotencyKey(),
-    });
-    await refresh();
-  }, [refresh]);
+    }));
+  }, [save]);
 
   // `personId` passes straight through: with it the entry joins that person; without it the API finds or
   // creates a person by `counterparty`, which is why a refresh afterwards can show a new person.
   const createPersonalTransaction = useCallback(async (input: CreatePersonalTransactionInput) => {
     const receiptUri = input.receiptUri ? await uploadPrivateImage("receipt", input.receiptUri) : undefined;
-    let created: CreatedPersonalTransaction;
     try {
-      created = await apiRequest<CreatedPersonalTransaction>("/v1/personal-transactions", {
-        method: "POST",
-        body: { ...input, receiptUri },
-        idempotencyKey: newIdempotencyKey(),
-      });
+      return await save(
+        () => apiRequest<CreatedPersonalTransaction>("/v1/personal-transactions", {
+          method: "POST",
+          body: { ...input, receiptUri },
+          idempotencyKey: newIdempotencyKey(),
+        }),
+        (current, created) => withNewEntry(current, created.id, input, new Date().toISOString()),
+      );
     } catch (error) {
       throw friendlyPeopleError(error, { name: input.counterparty });
     }
-    await refresh();
-    return created;
-  }, [refresh]);
+  }, [save]);
 
   const getExpense = useCallback((id: string) => apiRequest<ExpenseDetail>(`/v1/expenses/${encodeURIComponent(id)}`), []);
 
@@ -198,53 +233,50 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
   const updateExpense = useCallback(async (id: string, input: UpdateExpenseInput) => {
     const { receiptUri, ...rest } = input;
     const change = receiptUri ? { receiptUri: await uploadPrivateImage("receipt", receiptUri) } : receiptUri === null ? { receiptUri: null } : {};
-    await apiRequest(`/v1/expenses/${encodeURIComponent(id)}`, {
+    await save(() => apiRequest(`/v1/expenses/${encodeURIComponent(id)}`, {
       method: "PATCH",
       body: { ...rest, ...change },
       idempotencyKey: newIdempotencyKey(),
-    });
-    await refresh();
-  }, [refresh]);
+    }));
+  }, [save]);
 
   const deleteExpense = useCallback(async (id: string) => {
-    await apiRequest(`/v1/expenses/${encodeURIComponent(id)}`, { method: "DELETE" });
-    await refresh();
-  }, [refresh]);
+    await save(() => apiRequest(`/v1/expenses/${encodeURIComponent(id)}`, { method: "DELETE" }), (current) => withoutTransaction(current, id));
+  }, [save]);
 
   const updatePersonalTransaction = useCallback(async (id: string, input: UpdatePersonalTransactionInput) => {
     const { receiptUri, ...rest } = input;
     const change = receiptUri ? { receiptUri: await uploadPrivateImage("receipt", receiptUri) } : receiptUri === null ? { receiptUri: null } : {};
     try {
-      await apiRequest(`/v1/personal-transactions/${encodeURIComponent(id)}`, { method: "PATCH", body: { ...rest, ...change } });
+      await save(
+        () => apiRequest(`/v1/personal-transactions/${encodeURIComponent(id)}`, { method: "PATCH", body: { ...rest, ...change } }),
+        (current) => withEditedEntry(current, id, input),
+      );
     } catch (error) {
       throw friendlyPeopleError(error, { name: input.counterparty });
     }
-    await refresh();
-  }, [refresh]);
+  }, [save]);
 
   const deletePersonalTransaction = useCallback(async (id: string) => {
-    await apiRequest(`/v1/personal-transactions/${encodeURIComponent(id)}`, { method: "DELETE" });
-    await refresh();
-  }, [refresh]);
+    await save(() => apiRequest(`/v1/personal-transactions/${encodeURIComponent(id)}`, { method: "DELETE" }), (current) => withoutTransaction(current, id));
+  }, [save]);
 
   const settlePersonalTransaction = useCallback(async (id: string, amountMinor?: number) => {
-    await apiRequest(`/v1/personal-transactions/${id}/settle`, {
+    await save(() => apiRequest(`/v1/personal-transactions/${id}/settle`, {
       method: "POST",
       body: amountMinor === undefined ? {} : { amountMinor },
       idempotencyKey: newIdempotencyKey(),
-    });
-    await refresh();
-  }, [refresh]);
+    }), (current) => withPayment(current, [id], amountMinor, new Date().toISOString()));
+  }, [save]);
 
   const settlePersonalTransactions = useCallback(async (ids: string[]) => {
     if (!ids.length) return;
-    await apiRequest("/v1/personal-transactions/settle-all", {
+    await save(() => apiRequest("/v1/personal-transactions/settle-all", {
       method: "POST",
       body: { transactionIds: ids },
       idempotencyKey: newIdempotencyKey(),
-    });
-    await refresh();
-  }, [refresh]);
+    }), (current) => withPayment(current, ids, undefined, new Date().toISOString()));
+  }, [save]);
 
   // People are contact details, not money: no idempotency key. Demo mode goes through the demo API like every
   // other mutation here (its memory store keeps people too), and photos stay local URIs there.
@@ -253,16 +285,17 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
     const email = input.email?.trim();
     try {
       const avatarPath = input.avatarUri ? await uploadPrivateImage("avatar", input.avatarUri) : undefined;
-      const person = await apiRequest<Person>("/v1/people", {
-        method: "POST",
-        body: { name, ...(email ? { email } : {}), ...(avatarPath ? { avatarPath } : {}) },
-      });
-      await refresh();
-      return person;
+      return await save(
+        () => apiRequest<Person>("/v1/people", {
+          method: "POST",
+          body: { name, ...(email ? { email } : {}), ...(avatarPath ? { avatarPath } : {}) },
+        }),
+        withPerson,
+      );
     } catch (error) {
       throw friendlyPeopleError(error, { name, peopleRoute: true });
     }
-  }, [refresh]);
+  }, [save]);
 
   const updatePerson = useCallback(async (id: string, input: UpdatePersonInput) => {
     const body: { name?: string; email?: string | null; avatarPath?: string | null; reminderFrequency?: string } = {};
@@ -273,22 +306,19 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
       if (Object.hasOwn(input, "avatarUri")) {
         body.avatarPath = input.avatarUri ? await uploadPrivateImage("avatar", input.avatarUri) : null;
       }
-      const person = await apiRequest<Person>(`/v1/people/${encodeURIComponent(id)}`, { method: "PATCH", body });
-      await refresh();
-      return person;
+      return await save(() => apiRequest<Person>(`/v1/people/${encodeURIComponent(id)}`, { method: "PATCH", body }), withPerson);
     } catch (error) {
       throw friendlyPeopleError(error, { name: body.name, peopleRoute: true });
     }
-  }, [refresh]);
+  }, [save]);
 
   const deletePerson = useCallback(async (id: string) => {
     try {
-      await apiRequest(`/v1/people/${encodeURIComponent(id)}`, { method: "DELETE" });
+      await save(() => apiRequest(`/v1/people/${encodeURIComponent(id)}`, { method: "DELETE" }), (current) => withoutPerson(current, id));
     } catch (error) {
       throw friendlyPeopleError(error, { peopleRoute: true });
     }
-    await refresh();
-  }, [refresh]);
+  }, [save]);
 
   const invitePerson = useCallback(async (id: string) => {
     const person = plan.people.find((item) => item.id === id);
@@ -323,41 +353,32 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
     if (Object.hasOwn(input, "avatarUri")) {
       body.avatarPath = input.avatarUri ? await uploadPrivateImage("avatar", input.avatarUri) : null;
     }
-    await apiRequest("/v1/me/profile", { method: "PATCH", body });
-    await refresh();
-  }, [refresh]);
+    await save(() => apiRequest<Member>("/v1/me/profile", { method: "PATCH", body }), withUser);
+  }, [save]);
 
   const claimSettlement = useCallback(async (input: { groupId: string; recipientMemberId: string; amountMinor: number; note?: string; proofUri?: string }) => {
     const proofUri = input.proofUri ? await uploadPrivateImage("payment-proof", input.proofUri) : undefined;
-    await apiRequest("/v1/settlements", {
+    await save(() => apiRequest("/v1/settlements", {
       method: "POST",
       body: { ...input, proofUri },
       idempotencyKey: newIdempotencyKey(),
-    });
-    await refresh();
-  }, [refresh]);
+    }));
+  }, [save]);
 
   const reviewSettlement = useCallback(async (id: string, status: Extract<SettlementStatus, "confirmed" | "needs_attention">, note?: string) => {
-    const requestedFor = activeUserId.current;
-    await apiRequest(`/v1/settlements/${id}/${status === "confirmed" ? "confirm" : "attention"}`, {
+    await save(() => apiRequest(`/v1/settlements/${id}/${status === "confirmed" ? "confirm" : "attention"}`, {
       method: "POST",
       body: { note },
       idempotencyKey: newIdempotencyKey(),
-    });
-    if (activeUserId.current !== requestedFor) return;
-    setPlan((current) => ({
-      ...current,
-      reviews: current.reviews.filter((review) => review.id !== id),
-    }));
-  }, []);
+    }), (current) => withoutSettlement(current, id));
+  }, [save]);
 
   const selfConfirmSettlement = useCallback(async (id: string) => {
-    await apiRequest(`/v1/settlements/${id}/self-confirm`, {
+    await save(() => apiRequest(`/v1/settlements/${id}/self-confirm`, {
       method: "POST",
       idempotencyKey: newIdempotencyKey(),
-    });
-    await refresh();
-  }, [refresh]);
+    }), (current) => withoutSettlement(current, id));
+  }, [save]);
 
   const createInvite = useCallback(async (groupId: string, email?: string) => apiRequest<InviteLink>(`/v1/groups/${groupId}/invites`, {
     method: "POST",
@@ -370,10 +391,10 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
   }), []);
 
   const acceptInvitation = useCallback(async (id: string) => {
-    const group = await apiRequest<Group>(`/v1/me/invitations/${encodeURIComponent(id)}/accept`, { method: "POST" });
-    await refresh();
+    const group = await save(() => apiRequest<Group>(`/v1/me/invitations/${encodeURIComponent(id)}/accept`, { method: "POST" }), withGroup);
+    setInvitations((current) => current.filter((item) => item.id !== id));
     return group;
-  }, [refresh]);
+  }, [save]);
 
   const declineInvitation = useCallback(async (id: string) => {
     await apiRequest(`/v1/me/invitations/${encodeURIComponent(id)}/decline`, { method: "POST" });
@@ -383,19 +404,16 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
   const getGroupPeople = useCallback((groupId: string) => apiRequest<GroupPeople>(`/v1/groups/${encodeURIComponent(groupId)}/members`), []);
 
   const leaveGroup = useCallback(async (groupId: string) => {
-    await apiRequest(`/v1/groups/${encodeURIComponent(groupId)}/leave`, { method: "POST" });
-    await refresh();
-  }, [refresh]);
+    await save(() => apiRequest(`/v1/groups/${encodeURIComponent(groupId)}/leave`, { method: "POST" }), (current) => withoutGroup(current, groupId));
+  }, [save]);
 
   const removeMember = useCallback(async (groupId: string, memberId: string) => {
-    await apiRequest(`/v1/groups/${encodeURIComponent(groupId)}/members/${encodeURIComponent(memberId)}`, { method: "DELETE" });
-    await refresh();
-  }, [refresh]);
+    await save(() => apiRequest(`/v1/groups/${encodeURIComponent(groupId)}/members/${encodeURIComponent(memberId)}`, { method: "DELETE" }));
+  }, [save]);
 
   const renameGroup = useCallback(async (groupId: string, name: string) => {
-    await apiRequest(`/v1/groups/${encodeURIComponent(groupId)}`, { method: "PATCH", body: { name } });
-    await refresh();
-  }, [refresh]);
+    await save(() => apiRequest(`/v1/groups/${encodeURIComponent(groupId)}`, { method: "PATCH", body: { name } }), (current) => withGroupName(current, groupId, name));
+  }, [save]);
 
   const remindMember = useCallback(async (groupId: string, memberId: string) => {
     const result = await apiRequest<{ status: NudgeStatus }>(`/v1/groups/${encodeURIComponent(groupId)}/nudges`, { method: "POST", body: { memberId } });
@@ -403,10 +421,9 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const acceptInvite = useCallback(async (token: string) => {
-    const group = await apiRequest<Group>(`/v1/invites/${encodeURIComponent(token)}/accept`, { method: "POST" });
-    await refresh();
+    const group = await save(() => apiRequest<Group>(`/v1/invites/${encodeURIComponent(token)}/accept`, { method: "POST" }), withGroup);
     return group;
-  }, [refresh]);
+  }, [save]);
 
   const value = useMemo(
     () => ({
