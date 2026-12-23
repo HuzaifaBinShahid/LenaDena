@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import type { ReactNode } from "react";
+import type { Context, ReactNode } from "react";
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { ApiError, apiRequest, newIdempotencyKey, uploadPrivateImage } from "@/lib/api";
+import { shareUnchanged } from "@/lib/shareUnchanged";
 import { supabase } from "@/lib/supabase";
 import { demoPlan } from "@/features/ledger/demo-data";
 import type {
@@ -54,11 +55,9 @@ const emptyPlan: Plan = {
   people: [],
 };
 
-type LedgerContextValue = {
-  plan: Plan;
-  /** Invitations to groups, addressed to this account's own email; they are answered in the app. */
-  invitations: Invitation[];
-  connection: ConnectionState;
+type LedgerPlan = { plan: Plan; connection: ConnectionState };
+
+type LedgerActions = {
   refresh: () => Promise<void>;
   createGroup: (input: CreateGroupInput) => Promise<void>;
   createExpense: (input: CreateExpenseInput) => Promise<void>;
@@ -109,7 +108,9 @@ type LedgerContextValue = {
   acceptInvite: (token: string) => Promise<Group>;
 };
 
-const LedgerContext = createContext<LedgerContextValue | null>(null);
+const LedgerPlanContext = createContext<LedgerPlan | null>(null);
+const InvitationsContext = createContext<Invitation[] | null>(null);
+const LedgerActionsContext = createContext<LedgerActions | null>(null);
 
 /** Swaps a People error code for friendly copy (naming the person on a duplicate); other errors pass through. */
 function friendlyPeopleError(error: unknown, options: { name?: string | undefined; peopleRoute?: boolean }) {
@@ -148,12 +149,12 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
       const value = await apiRequest<Plan>("/v1/me/plan");
       if (outdated()) return;
       // An API without People (older deploy) still yields a complete plan.
-      setPlan({ ...value, people: value.people ?? [] });
+      setPlan((current) => shareUnchanged(current, { ...value, people: value.people ?? [] }));
       setConnection("live");
       // Invitations are a convenience on top of the plan: a server without them (or a hiccup) must never break the home screen.
       apiRequest<Invitation[]>("/v1/me/invitations")
-        .then((items) => { if (activeUserId.current === requestedFor) setInvitations(Array.isArray(items) ? items : []); })
-        .catch(() => { if (activeUserId.current === requestedFor) setInvitations([]); });
+        .then((items) => { if (activeUserId.current === requestedFor) setInvitations((current) => shareUnchanged(current, Array.isArray(items) ? items : [])); })
+        .catch(() => { if (activeUserId.current === requestedFor) setInvitations((current) => (current.length ? [] : current)); });
     } catch (error) {
       if (outdated()) return;
       // A deleted or revoked account keeps a signed-looking session until it expires. Confirm with Supabase
@@ -425,10 +426,10 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
     return group;
   }, [save]);
 
-  const value = useMemo(
+  const planValue = useMemo(() => ({ plan, connection }), [plan, connection]);
+  // Every action is stable, so a screen that only saves never draws again because of a reload.
+  const actions = useMemo<LedgerActions>(
     () => ({
-      plan,
-      connection,
       refresh,
       createGroup,
       createExpense,
@@ -449,7 +450,6 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
       claimSettlement,
       reviewSettlement,
       selfConfirmSettlement,
-      invitations,
       createInvite,
       inviteByEmail,
       acceptInvitation,
@@ -461,16 +461,51 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
       remindMember,
       acceptInvite,
     }),
-    [plan, connection, refresh, createGroup, createExpense, createPersonalTransaction, getExpense, updateExpense, deleteExpense, updatePersonalTransaction, deletePersonalTransaction, settlePersonalTransaction, settlePersonalTransactions, createPerson, updatePerson, emailPerson, deletePerson, invitePerson, updateProfile, claimSettlement, reviewSettlement, selfConfirmSettlement, invitations, createInvite, inviteByEmail, acceptInvitation, declineInvitation, getGroupPeople, leaveGroup, removeMember, renameGroup, remindMember, acceptInvite],
+    [refresh, createGroup, createExpense, createPersonalTransaction, getExpense, updateExpense, deleteExpense, updatePersonalTransaction, deletePersonalTransaction, settlePersonalTransaction, settlePersonalTransactions, createPerson, updatePerson, emailPerson, deletePerson, invitePerson, updateProfile, claimSettlement, reviewSettlement, selfConfirmSettlement, createInvite, inviteByEmail, acceptInvitation, declineInvitation, getGroupPeople, leaveGroup, removeMember, renameGroup, remindMember, acceptInvite],
   );
 
-  return <LedgerContext.Provider value={value}>{children}</LedgerContext.Provider>;
+  return (
+    <LedgerActionsContext.Provider value={actions}>
+      <InvitationsContext.Provider value={invitations}>
+        <LedgerPlanContext.Provider value={planValue}>{children}</LedgerPlanContext.Provider>
+      </InvitationsContext.Provider>
+    </LedgerActionsContext.Provider>
+  );
 }
 
-export function useLedger() {
-  const value = useContext(LedgerContext);
-  if (!value) {
-    throw new Error("useLedger must be used inside LedgerProvider");
-  }
+function useRequired<T extends object>(context: Context<T | null>): T {
+  const value = useContext(context);
+  if (!value) throw new Error("The ledger can only be used inside LedgerProvider");
   return value;
+}
+
+/** Balances, groups, entries and people, with how fresh they are. Draws again when they change. */
+export function useLedgerPlan(): LedgerPlan {
+  return useRequired(LedgerPlanContext);
+}
+
+/** Everything that saves, sends or reloads. Never draws again on its own. */
+export function useLedgerActions(): LedgerActions {
+  return useRequired(LedgerActionsContext);
+}
+
+/** Group invitations waiting for an answer. */
+export function useInvitations(): Invitation[] {
+  return useRequired(InvitationsContext);
+}
+
+/** All of the ledger at once. Prefer the narrower hooks above: this one draws again on any change. */
+export function useLedger() {
+  const planValue = useLedgerPlan();
+  const invitations = useInvitations();
+  const actions = useLedgerActions();
+  return useMemo(() => ({ ...planValue, invitations, ...actions }), [actions, invitations, planValue]);
+}
+
+/** While `hold` is on, everything inside keeps the plan it last drew and does no work; it catches up when shown. */
+export function HoldLedgerPlan({ hold, children }: { hold: boolean; children: ReactNode }) {
+  const current = useLedgerPlan();
+  const held = useRef(current);
+  if (!hold) held.current = current;
+  return <LedgerPlanContext.Provider value={held.current}>{children}</LedgerPlanContext.Provider>;
 }

@@ -33,12 +33,13 @@ import {
   indexGroupTransactions,
   type GroupExpenseView,
 } from "@/features/ledger/groupLedger";
-import { useLedger } from "@/features/ledger/LedgerProvider";
+import { useLedgerActions, useLedgerPlan } from "@/features/ledger/LedgerProvider";
 import { canChange } from "@/features/ledger/editRules";
 import { getPlanState, type PlanState } from "@/features/ledger/planState";
 import { describeTransaction } from "@/features/ledger/rowCopy";
 import type { Group, TransactionItem } from "@/features/ledger/types";
 import { todayDate } from "@/lib/format";
+import { useToday } from "@/lib/useToday";
 import { layout } from "@/theme/layout";
 import { shadows } from "@/theme/shadows";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
@@ -54,8 +55,9 @@ function clampIndex(value: number, count: number) {
 }
 
 /** Groups tab (§3.4): lavender band with the layered card carousel, the member row and the group's recent expenses. */
-export function GroupsView(_props: HomeTabProps) {
-  const { plan, connection, refresh } = useLedger();
+export const GroupsView = memo(function GroupsView(_props: HomeTabProps) {
+  const { plan, connection } = useLedgerPlan();
+  const { refresh } = useLedgerActions();
   const styles = useStyles();
   const { width: windowWidth } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
@@ -258,7 +260,7 @@ export function GroupsView(_props: HomeTabProps) {
       </View>
     </View>
   );
-}
+});
 
 function CardSeparator() {
   return <View style={separatorStyle} />;
@@ -370,7 +372,7 @@ export function GroupExpenses({ group, planState, rows, currentUserId, mode, onI
   const [sheetVisible, setSheetVisible] = useState(false);
   const [limit, setLimit] = useState(mode === "preview" ? PREVIEW_ROWS : PAGE_ROWS);
   const visibleRows = useMemo(() => getGroupTransactions([...rows], view), [rows, view]);
-  const today = todayDate();
+  const today = useToday();
   const hasRows = rows.length > 0;
   const groupId = group?.id;
 

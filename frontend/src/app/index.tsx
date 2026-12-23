@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Redirect, router, useLocalSearchParams, type Href } from "expo-router";
@@ -6,6 +6,7 @@ import { StatusBar } from "expo-status-bar";
 import { LinearGradient } from "expo-linear-gradient";
 import { ExpenseScopeModal } from "@/components/expense/ExpenseScopeModal";
 import { AppHeader, type AppHeaderProps } from "@/components/layout/AppHeader";
+import { NearEndContext, useNearEndSource } from "@/components/layout/NearEnd";
 import { TabDock, dockContentPadding, type TabDockProps } from "@/components/navigation/TabDock";
 import { Spinner } from "@/components/ui/Spinner";
 import { useAuth } from "@/features/auth/AuthProvider";
@@ -17,7 +18,10 @@ import { InvitationsBanner } from "@/features/groups/InvitationsBanner";
 import { requestedTab, type HomeParams } from "@/features/navigation/homeRequest";
 import { PushPrompt } from "@/features/push/PushPrompt";
 import { ReviewsView } from "@/features/home/ReviewsView";
-import { useLedger } from "@/features/ledger/LedgerProvider";
+import { TabPane } from "@/features/home/TabPane";
+import type { HomeTabProps } from "@/features/home/tab-props";
+import { useOpenedTabs } from "@/features/home/useOpenedTabs";
+import { useInvitations, useLedgerPlan } from "@/features/ledger/LedgerProvider";
 import { getPlanState, isNewAccount } from "@/features/ledger/planState";
 import type { TabKey } from "@/features/ledger/types";
 import { layout } from "@/theme/layout";
@@ -30,9 +34,17 @@ const TITLES: Record<Exclude<TabKey, "plan">, { eyebrow: string; title: string }
   activity: { eyebrow: "Balance history", title: "Activity" },
 };
 
+const TABS: { key: TabKey; View: ComponentType<HomeTabProps> }[] = [
+  { key: "plan", View: PlanView },
+  { key: "groups", View: GroupsView },
+  { key: "reviews", View: ReviewsView },
+  { key: "activity", View: ActivityView },
+];
+
 export default function HomeScreen() {
   const params = useLocalSearchParams<HomeParams>();
-  const { plan, connection, invitations } = useLedger();
+  const { plan, connection } = useLedgerPlan();
+  const invitations = useInvitations();
   const { configured, ready, session } = useAuth();
   const { colors: c, isDark } = useTheme();
   const insets = useSafeAreaInsets();
@@ -43,6 +55,10 @@ export default function HomeScreen() {
   const appliedRouteTab = useRef<string | undefined>(undefined);
   const [tab, setTab] = useState<TabKey>("plan");
   const [scopeVisible, setScopeVisible] = useState(false);
+  const planState = getPlanState(plan, connection);
+  const placeholder = planState === "loading" || planState === "offline";
+  const { opened, open } = useOpenedTabs(tab, !placeholder);
+  const { scrollProps, nearEnd } = useNearEndSource();
 
   const reviewCount = plan.reviews.length + plan.claims.filter((claim) => claim.canSelfSettle).length;
   const dockTabs = useMemo<TabDockProps<TabKey>["tabs"]>(() => [
@@ -53,9 +69,10 @@ export default function HomeScreen() {
   ], [reviewCount]);
 
   const changeTab = useCallback((next: TabKey) => {
+    open(next);
     setTab(next);
     scrollRef.current?.scrollTo({ y: 0, animated: false });
-  }, []);
+  }, [open]);
   const openAddEntry = useCallback(() => setScopeVisible(true), []);
   const closeAddEntry = useCallback(() => setScopeVisible(false), []);
   const openReviews = useCallback(() => changeTab("reviews"), [changeTab]);
@@ -83,8 +100,6 @@ export default function HomeScreen() {
   const chrome = homeChrome(tab, c, isDark);
   const topSurface = chrome.surface;
   const column = Math.min(width, layout.contentMax);
-  const planState = getPlanState(plan, connection);
-  const placeholder = planState === "loading" || planState === "offline";
   const tabTitle = tab === "plan" ? null : TITLES[tab];
   const headerProps: AppHeaderProps = {
     variant: tabTitle ? "title" : "greeting",
@@ -105,6 +120,7 @@ export default function HomeScreen() {
       <StatusBar style={chrome.statusBar} />
       <ScrollView
         ref={scrollRef}
+        {...scrollProps}
         contentInsetAdjustmentBehavior="never"
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -122,10 +138,13 @@ export default function HomeScreen() {
             <InvitationsBanner count={invitations.length} onPress={() => router.push("/invitations" as Href)} />
           </View>
         ) : null}
-        {tab === "plan" ? <PlanView onAddEntry={openAddEntry} onChangeTab={changeTab} /> : null}
-        {tab === "groups" ? <GroupsView onAddEntry={openAddEntry} onChangeTab={changeTab} /> : null}
-        {tab === "reviews" ? <ReviewsView onAddEntry={openAddEntry} onChangeTab={changeTab} /> : null}
-        {tab === "activity" ? <ActivityView onAddEntry={openAddEntry} onChangeTab={changeTab} /> : null}
+        <NearEndContext.Provider value={nearEnd}>
+          {TABS.map(({ key, View: TabView }) => (opened.includes(key) || key === tab ? (
+            <TabPane key={key} active={key === tab}>
+              <TabView onAddEntry={openAddEntry} onChangeTab={changeTab} />
+            </TabPane>
+          ) : null))}
+        </NearEndContext.Provider>
       </ScrollView>
       {/* Status bar scrim with a short fade, so scrolled content never runs under the clock. */}
       <View pointerEvents="none" style={[styles.scrim, { height: insets.top, backgroundColor: topSurface }]} />

@@ -13,7 +13,7 @@ import { TopTabs } from "@/components/ui/TopTabs";
 import { Touch } from "@/components/ui/Touch";
 import { useToast } from "@/components/ui/Toast";
 import { groupSkin } from "@/features/groups/groupSkin";
-import { useLedger } from "@/features/ledger/LedgerProvider";
+import { useLedgerActions } from "@/features/ledger/LedgerProvider";
 import { errorMessage } from "@/lib/api";
 import { formatMoney } from "@/lib/format";
 import { layout } from "@/theme/layout";
@@ -27,7 +27,7 @@ const accents = ["#6657E8", "#168AAD", "#16A77E", "#E88B3D", "#EC6075"];
 const SCREEN_GUTTERS = 36;
 
 export default function CreateGroupScreen() {
-  const { createGroup } = useLedger();
+  const { createGroup } = useLedgerActions();
   const toast = useToast();
   const styles = useStyles();
   const { isDark } = useTheme();

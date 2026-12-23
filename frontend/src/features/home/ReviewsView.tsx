@@ -1,4 +1,4 @@
-import { createElement, useEffect, type ReactNode } from "react";
+import { createElement, memo, useEffect, type ReactNode } from "react";
 import { Text as NativeText, useWindowDimensions, View } from "react-native";
 import { router } from "expo-router";
 import { SectionHeader } from "@/components/layout/SectionHeader";
@@ -9,7 +9,8 @@ import { CornerBadge, EntryTile } from "@/components/ui/EntryTile";
 import { LedgerList, LedgerRow } from "@/components/ui/LedgerRow";
 import { Spinner } from "@/components/ui/Spinner";
 import type { HomeTabProps } from "@/features/home/tab-props";
-import { useLedger } from "@/features/ledger/LedgerProvider";
+import { useTabActive } from "@/features/home/TabPane";
+import { useLedgerActions, useLedgerPlan } from "@/features/ledger/LedgerProvider";
 import { getPlanState } from "@/features/ledger/planState";
 import type { CornerBadgeKind } from "@/features/ledger/rowCopy";
 import type { Member, Settlement } from "@/features/ledger/types";
@@ -63,8 +64,10 @@ function SpinnerRow() {
   );
 }
 
-export function ReviewsView(_props: HomeTabProps) {
-  const { plan, connection, refresh } = useLedger();
+export const ReviewsView = memo(function ReviewsView(_props: HomeTabProps) {
+  const { plan, connection } = useLedgerPlan();
+  const { refresh } = useLedgerActions();
+  const active = useTabActive();
   const { colors: c } = useTheme();
   const styles = useStyles();
   const { width: windowWidth } = useWindowDimensions();
@@ -74,11 +77,13 @@ export function ReviewsView(_props: HomeTabProps) {
   const offline = planState === "offline";
   const unavailable = loading || offline;
 
+  // Each visit checks for new payments.
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    if (active) void refresh();
+  }, [active, refresh]);
 
   useEffect(() => {
+    if (!active) return;
     const nextUnlock = plan.claims
       .filter((claim) => !claim.canSelfSettle && claim.selfSettleAvailableAt)
       .map((claim) => Date.parse(claim.selfSettleAvailableAt as string))
@@ -87,7 +92,7 @@ export function ReviewsView(_props: HomeTabProps) {
     if (!nextUnlock) return;
     const timer = setTimeout(() => void refresh(), Math.min(Math.max(nextUnlock - Date.now() + 250, 1000), 2147483647));
     return () => clearTimeout(timer);
-  }, [plan.claims, refresh]);
+  }, [active, plan.claims, refresh]);
 
   const reviewCount = plan.reviews.length;
   const claimCount = plan.claims.length;
@@ -269,7 +274,7 @@ export function ReviewsView(_props: HomeTabProps) {
       </View>
     </View>
   );
-}
+});
 
 const useStyles = makeStyles((c) => ({
   root: {

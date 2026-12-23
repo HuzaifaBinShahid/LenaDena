@@ -18,7 +18,7 @@ import { recognizeReceipt } from "@/features/capture/ocr";
 import { speechUnavailableMessage, startOnDeviceSpeech, type SpeechSession } from "@/features/capture/speech";
 import { groupSkin } from "@/features/groups/groupSkin";
 import { deleteEntryWarning, personalAmountError, personalLocks, minorToInput, receiptChange, receiptDraft, shownReceipt, withNewReceipt, withoutReceipt, type ReceiptDraft } from "@/features/ledger/editRules";
-import { useLedger } from "@/features/ledger/LedgerProvider";
+import { useLedgerActions, useLedgerPlan } from "@/features/ledger/LedgerProvider";
 import { getPlanState } from "@/features/ledger/planState";
 import type { TransactionDirection, TransactionKind } from "@/features/ledger/types";
 import { findPersonByName, isHistoryPersonId, personNameError } from "@/features/people/people";
@@ -59,7 +59,8 @@ export default function NewPersonalTransactionScreen() {
   const params = useLocalSearchParams<{ personId?: string; voice?: string; id?: string }>();
   const openedFor = typeof params.personId === "string" && params.personId ? params.personId : undefined;
   const editingId = typeof params.id === "string" && params.id ? params.id : undefined;
-  const { plan, connection, createPersonalTransaction, updatePersonalTransaction, deletePersonalTransaction } = useLedger();
+  const { plan, connection } = useLedgerPlan();
+  const { createPersonalTransaction, updatePersonalTransaction, deletePersonalTransaction } = useLedgerActions();
   const { speechLocale } = usePreferences();
   const { runWithoutLocking } = useAppLock();
   const toast = useToast();

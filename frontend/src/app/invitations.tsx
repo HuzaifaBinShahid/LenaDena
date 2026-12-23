@@ -8,7 +8,7 @@ import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { expiryText, sortedInvitations } from "@/features/groups/groupRules";
-import { useLedger } from "@/features/ledger/LedgerProvider";
+import { useInvitations, useLedgerActions } from "@/features/ledger/LedgerProvider";
 import { errorMessage } from "@/lib/api";
 
 /**
@@ -16,7 +16,8 @@ import { errorMessage } from "@/lib/api";
  * saying yes, and nothing on the server tells the person who invited you whether this account exists.
  */
 export default function InvitationsScreen() {
-  const { invitations, acceptInvitation, declineInvitation } = useLedger();
+  const invitations = useInvitations();
+  const { acceptInvitation, declineInvitation } = useLedgerActions();
   const toast = useToast();
   const [busy, setBusy] = useState<string | null>(null);
 

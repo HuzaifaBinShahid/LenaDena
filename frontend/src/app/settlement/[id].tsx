@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/Input";
 import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
-import { useLedger } from "@/features/ledger/LedgerProvider";
+import { useLedgerActions, useLedgerPlan } from "@/features/ledger/LedgerProvider";
 import { goHome } from "@/features/navigation/goHome";
 import { errorMessage } from "@/lib/api";
 import { formatDateTime, formatMoney, formatShortDate } from "@/lib/format";
@@ -20,7 +20,8 @@ import { useTheme } from "@/theme/ThemeProvider";
 
 export default function SettlementReviewScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { plan, reviewSettlement, selfConfirmSettlement } = useLedger();
+  const { plan } = useLedgerPlan();
+  const { reviewSettlement, selfConfirmSettlement } = useLedgerActions();
   const toast = useToast();
   const { colors: c, isDark } = useTheme();
   const incoming = plan.reviews.find((item) => item.id === id);
