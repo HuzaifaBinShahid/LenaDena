@@ -14,6 +14,8 @@ declare module "fastify" {
        * claim. It survives token refreshes, so it says when the password was typed, not when the token was issued.
        */
       passwordSignInAt?: number;
+      /** Set when the token belongs to an assistant connected through OAuth, not to the app itself. Only /mcp accepts those. */
+      oauthClientId?: string;
     };
   }
 
