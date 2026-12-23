@@ -77,6 +77,10 @@ Apply `supabase/migrations/202611180017_payment_push_and_health.sql` in the SQL 
 
 Then check it: `curl -s https://lena-dena-backend.vercel.app/health/ready` should say `"status":"ok"` with `"migrations":"ok"`.
 
+### Region
+
+`backend/vercel.json` runs the API in Singapore (`sin1`), next to the Supabase database. Every request makes several database calls, so the two must stay together: if the database ever moves, change this too. Check with `curl -sI https://lena-dena-backend.vercel.app/health | grep x-vercel-id` (the second code is the region).
+
 ### Health check and monitoring
 
 Two endpoints, both public and cheap: `GET /health` (the function runs; always 200) and `GET /health/ready` (the database and Supabase Auth answer, every migration is applied, a Firebase key that is set is usable). `/health/ready` answers 200 with `"status":"ok"` or `"degraded"` (it works but something needs attention), and **503** with `"status":"down"` when the database or Auth does not answer. Its body only says which kind of thing is wrong (`checks.database`, `auth`, `migrations`, `push`); the details are in the Vercel logs as "health: ..." warnings. It looks at most once every 10 seconds, so it is safe to poll every minute.

@@ -13,6 +13,7 @@ import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { useLedger } from "@/features/ledger/LedgerProvider";
+import { goHome } from "@/features/navigation/goHome";
 import { errorMessage } from "@/lib/api";
 import { formatDateTime, formatMoney, formatShortDate } from "@/lib/format";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -43,7 +44,7 @@ export default function SettlementReviewScreen() {
     setSaving(decision);
     try {
       await reviewSettlement(payment.id, decision === "confirm" ? "confirmed" : "needs_attention", note.trim() || undefined);
-      router.replace({ pathname: "/", params: { tab: "reviews" } });
+      goHome("reviews");
       if (decision === "confirm") {
         toast.success("Payment confirmed", `${formatMoney(payment.amountMinor, payment.currency)} from ${payment.debtor.name} is now settled.`);
       } else {
@@ -61,7 +62,7 @@ export default function SettlementReviewScreen() {
     try {
       await selfConfirmSettlement(payment.id);
       setSettleConfirmationVisible(false);
-      router.replace({ pathname: "/", params: { tab: "reviews" } });
+      goHome("reviews");
       toast.success("Payment settled", `Recorded as settled by you. ${payment.recipient.name} has been notified.`);
     } catch (error) {
       toast.error("Couldn't settle the payment", errorMessage(error));

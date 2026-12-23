@@ -32,6 +32,7 @@ import { useAppLock } from "@/features/security/AppLockProvider";
 import { errorMessage } from "@/lib/api";
 import { dateFromIso, dateToIso, formatLongDate, formatMoney, toMinorUnits, todayDate } from "@/lib/format";
 import { usePreferences } from "@/features/preferences/PreferencesProvider";
+import { goHome } from "@/features/navigation/goHome";
 import { layout } from "@/theme/layout";
 import { useTheme } from "@/theme/ThemeProvider";
 
@@ -278,7 +279,7 @@ export default function NewExpenseScreen() {
         shares,
         receiptUri: receipt.local,
       });
-      router.replace("/");
+      goHome();
       toast.success("Expense saved", `${eventName.trim()} · ${formatMoney(amountMinor, group.currency)} split with ${participants.length} ${participants.length === 1 ? "person" : "people"}.`);
     } catch (error) {
       toast.error("Couldn't save the expense", errorMessage(error));
