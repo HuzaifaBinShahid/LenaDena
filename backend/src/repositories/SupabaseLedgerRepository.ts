@@ -96,13 +96,14 @@ export class SupabaseLedgerRepository implements LedgerRepository {
   constructor(private readonly client: SupabaseClient, private readonly log: RepositoryLogger = console) {}
 
   async getPlan(userId: string): Promise<Plan> {
-    const { error: touchError } = await this.client.rpc("app_touch_profile", { p_actor: userId });
-    if (touchError) throw new DomainError(touchError.message, 500, "database_error");
-    const [planResult, transactionResult, people] = await Promise.all([
+    // All at once: nothing here depends on the "last seen" update (a plan only reads other people's).
+    const [touchResult, planResult, transactionResult, people] = await Promise.all([
+      this.client.rpc("app_touch_profile", { p_actor: userId }),
       this.client.rpc("app_get_plan", { p_actor: userId }),
       this.client.rpc("app_get_transactions", { p_actor: userId }),
       this.listPeopleForPlan(userId),
     ]);
+    if (touchResult.error) throw new DomainError(touchResult.error.message, 500, "database_error");
     const { data, error } = planResult;
     if (error) throw new DomainError(error.message, 500, "database_error");
     if (!data) throw new NotFoundError("Profile not found");
@@ -110,24 +111,26 @@ export class SupabaseLedgerRepository implements LedgerRepository {
     if (transactionError) throw new DomainError(transactionError.message, 500, "database_error");
     const basePlan = data as Omit<Plan, "transactions" | "claims" | "people"> & { claims?: Plan["claims"] };
     const plan: Plan = { ...basePlan, claims: basePlan.claims ?? [], transactions: (transactionData ?? []) as TransactionItem[], people };
-    await Promise.all([...plan.reviews, ...plan.claims].map(async (review) => {
+    const members: Member[] = [plan.user, ...plan.groups.flatMap((group) => group.members), ...plan.reviews.flatMap((review) => [review.debtor, review.recipient]), ...plan.claims.flatMap((claim) => [claim.debtor, claim.recipient])];
+    // Proofs, receipts and photos are signed independently, so they are signed at the same time.
+    const signingProofs = Promise.all([...plan.reviews, ...plan.claims].map(async (review) => {
       if (!review.proofUri) return;
       const { data: signed, error: signedError } = await this.client.storage.from("payment-proofs").createSignedUrl(review.proofUri, 300);
       if (!signedError && signed?.signedUrl) review.proofUri = signed.signedUrl;
     }));
     const receiptPaths = Array.from(new Set(plan.transactions.map((transaction) => transaction.receiptUri).filter((value): value is string => Boolean(value))));
     const signedReceipts = new Map<string, string>();
-    await Promise.all(receiptPaths.map(async (path) => {
+    const signingReceipts = Promise.all(receiptPaths.map(async (path) => {
       const { data: signed, error: signedError } = await this.client.storage.from("receipts").createSignedUrl(path, 300);
       if (!signedError && signed?.signedUrl) signedReceipts.set(path, signed.signedUrl);
     }));
+    const signingAvatars = this.signAvatarPaths([...members.map((member) => member.avatarUrl), ...people.map((person) => person.avatarPath)]);
+    const [signedAvatars] = await Promise.all([signingAvatars, signingProofs, signingReceipts]);
     for (const transaction of plan.transactions) {
       if (!transaction.receiptUri) continue;
       const signedUrl = signedReceipts.get(transaction.receiptUri);
       if (signedUrl) transaction.receiptUri = signedUrl;
     }
-    const members: Member[] = [plan.user, ...plan.groups.flatMap((group) => group.members), ...plan.reviews.flatMap((review) => [review.debtor, review.recipient]), ...plan.claims.flatMap((claim) => [claim.debtor, claim.recipient])];
-    const signedAvatars = await this.signAvatarPaths([...members.map((member) => member.avatarUrl), ...people.map((person) => person.avatarPath)]);
     for (const member of members) {
       if (!member.avatarUrl) continue;
       const signedUrl = signedAvatars.get(member.avatarUrl);
