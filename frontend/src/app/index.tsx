@@ -14,6 +14,7 @@ import { GroupsView } from "@/features/home/GroupsView";
 import { homeChrome } from "@/features/home/homeChrome";
 import { PlanView } from "@/features/home/PlanView";
 import { InvitationsBanner } from "@/features/groups/InvitationsBanner";
+import { requestedTab, type HomeParams } from "@/features/navigation/homeRequest";
 import { PushPrompt } from "@/features/push/PushPrompt";
 import { ReviewsView } from "@/features/home/ReviewsView";
 import { useLedger } from "@/features/ledger/LedgerProvider";
@@ -30,7 +31,7 @@ const TITLES: Record<Exclude<TabKey, "plan">, { eyebrow: string; title: string }
 };
 
 export default function HomeScreen() {
-  const params = useLocalSearchParams<{ tab?: string }>();
+  const params = useLocalSearchParams<HomeParams>();
   const { plan, connection, invitations } = useLedger();
   const { configured, ready, session } = useAuth();
   const { colors: c, isDark } = useTheme();
@@ -60,16 +61,10 @@ export default function HomeScreen() {
   const openReviews = useCallback(() => changeTab("reviews"), [changeTab]);
 
   useEffect(() => {
-    const requested = params.tab;
-    if (requested === "plan" || requested === "groups" || requested === "reviews" || requested === "activity") {
-      if (appliedRouteTab.current !== requested) {
-        appliedRouteTab.current = requested;
-        changeTab(requested);
-      }
-      return;
-    }
-    appliedRouteTab.current = undefined;
-  }, [changeTab, params.tab]);
+    const requested = requestedTab({ tab: params.tab, at: params.at });
+    if (requested && appliedRouteTab.current !== requested.key) changeTab(requested.tab);
+    appliedRouteTab.current = requested?.key;
+  }, [changeTab, params.at, params.tab]);
 
   if (configured && !ready) {
     // The always-dark brand night in both themes (bg-ink would turn light in dark mode).

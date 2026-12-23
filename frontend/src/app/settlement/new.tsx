@@ -17,6 +17,7 @@ import { useGroupInvite } from "@/features/groups/useGroupInvite";
 import { useLedger } from "@/features/ledger/LedgerProvider";
 import { getPlanState } from "@/features/ledger/planState";
 import { useAppLock } from "@/features/security/AppLockProvider";
+import { goHome } from "@/features/navigation/goHome";
 import { errorMessage } from "@/lib/api";
 import { firstName, formatMoney, toMinorUnits } from "@/lib/format";
 import { layout } from "@/theme/layout";
@@ -63,7 +64,7 @@ export default function ClaimPaymentScreen() {
     setSaving(true);
     try {
       await claimSettlement({ groupId: group.id, recipientMemberId: recipientId, amountMinor, note: note.trim() || undefined, proofUri });
-      router.replace({ pathname: "/", params: { tab: "reviews" } });
+      goHome("reviews");
       toast.success("Payment sent for review", `${recipientName} can confirm it. Track it here under Payments.`);
     } catch (error) {
       toast.error("Couldn't submit the payment", errorMessage(error));

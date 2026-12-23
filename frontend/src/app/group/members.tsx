@@ -17,6 +17,7 @@ import { canRemind, remindOutcome, type NudgeStatus } from "@/features/push/push
 import { useShare } from "@/features/share/useShare";
 import { useLedger } from "@/features/ledger/LedgerProvider";
 import type { GroupPeople, GroupPerson } from "@/features/ledger/types";
+import { goHome } from "@/features/navigation/goHome";
 import { ApiError, errorMessage } from "@/lib/api";
 import { formatMoney } from "@/lib/format";
 
@@ -137,7 +138,7 @@ export default function GroupMembersScreen() {
     setBusy("leave");
     try {
       await leaveGroup(group.id);
-      router.replace("/");
+      goHome();
       toast.success(`You left ${group.name}`, "It's no longer in your plan.");
     } catch (error) {
       setConfirming(null);

@@ -29,6 +29,7 @@ import { useAppLock } from "@/features/security/AppLockProvider";
 import { VoiceEntrySheet } from "@/features/voice/VoiceEntrySheet";
 import { VOICE_ENABLED } from "@/lib/features";
 import type { VoiceDraft } from "@/features/voice/grammar";
+import { goHome } from "@/features/navigation/goHome";
 import { errorMessage } from "@/lib/api";
 import { dateFromIso, dateToIso, formatLongDate, formatMoney, toMinorUnits, todayDate } from "@/lib/format";
 import { layout } from "@/theme/layout";
@@ -259,7 +260,7 @@ export default function NewPersonalTransactionScreen() {
         ...(note.trim() ? { note: note.trim() } : {}),
         ...(receipt.local ? { receiptUri: receipt.local } : {}),
       });
-      router.replace("/");
+      goHome();
       toast.success(
         direction === "outgoing" ? `You owe ${personName}` : `${personName} owes you`,
         `${formatMoney(amountMinor, currency)} for ${title.trim()} is now open on your home balance.${isNewPerson ? ` ${personName} is now in your people.` : ""}`,
@@ -297,7 +298,7 @@ export default function NewPersonalTransactionScreen() {
         counterparty: voicePerson,
         ...(voiceLinked && !isHistoryPersonId(voiceLinked.id) ? { personId: voiceLinked.id } : {}),
       });
-      router.replace("/");
+      goHome();
       toast.success(
         draft.direction === "outgoing" ? `You owe ${voicePerson}` : `${voicePerson} owes you`,
         `${formatMoney(draft.amountMinor, draft.currency)} for ${draft.title.trim()} is now open on your home balance.${isNewPerson ? ` ${voicePerson} is now in your people.` : ""}`,
