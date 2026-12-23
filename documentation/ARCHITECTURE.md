@@ -136,6 +136,13 @@ Migration `202611170016_push_notifications.sql` plus Firebase Cloud Messaging (f
 4. **`app_health_check`** returns `{ ok, missing: [feature, ...] }`, one feature per migration, checked by whether a function that migration created exists (people, person_emails, edit_and_delete, export, group_management, push_notifications, payment_push). It is how a migration that was never applied (the "503 export_unavailable" kind of surprise) shows up in one place. Add a line to its list whenever a migration adds an API feature.
 5. **Not done.** No metrics store, tracing service or alerting: a monitor pointed at `/health/ready` (DEPLOYMENT.md, "Health check and monitoring") is the alert, and the Vercel logs are the rest. The in-memory rate limiter is per warm function instance, so it is a soft guard; the hard limits (reminders, invitations, claims) live in the database.
 
+### Assistants through MCP (2026-12-23)
+
+1. `POST /mcp` offers three read-only tools (`get_balances`, `list_people`, `get_group_details`). In demo mode it serves the demo data to this computer only. With real sign-in it answers 401 with a `WWW-Authenticate` header that leads the assistant to `/.well-known/oauth-protected-resource/mcp`, which names Supabase Auth as the OAuth server.
+2. Supabase registers the assistant and sends the person to `/oauth/consent` (`routes/oauth.ts`, `pages/oauthConsent.ts`): sign in, see who asks and what it can read, approve or not. No script; the forms are accepted only from our own origin; the person's token stays in a strict HttpOnly cookie for ten minutes; ten sign-in tries per address in ten minutes (per warm function).
+3. The assistant's token is an ordinary Supabase token plus a `client_id` claim. `plugins/auth.ts` accepts tokens with that claim only on `/mcp` and refuses them on every `/v1` route (403 `assistant_not_allowed`); the app's own tokens are refused on `/mcp`. Migration `202612230018` refuses them on every table at Supabase's own REST address.
+4. Limits: Supabase tokens carry no resource audience, so any OAuth client of the project may use `/mcp` once the person has approved it. Reading through an assistant counts as opening the plan (`last_seen_at`). The app has no screen yet to list and end connections (Supabase offers `auth.oauth.listGrants` / `revokeGrant`).
+
 ### Voice balance draft
 
 1. The user selects English or Urdu, records a short private-balance command, and stops recording.
@@ -188,6 +195,9 @@ Migration `202611170016_push_notifications.sql` plus Firebase Cloud Messaging (f
 | --- | --- | --- |
 | GET | `/health` | Liveness and version |
 | GET | `/health/ready` | Readiness: database and Supabase Auth answer, migrations current, push configured. 200 `ok` / `degraded`, 503 `down`; cached 10 s; coarse words only |
+| POST | `/mcp` | MCP endpoint for assistants; exists only with `MCP_ENABLED=true`; needs an assistant's OAuth token |
+| GET | `/.well-known/oauth-protected-resource`, `.../mcp` | Which server signs people in for `/mcp` |
+| GET, POST | `/oauth/consent`, `/oauth/consent/sign-in`, `/oauth/consent/decision` | Sign-in and approval pages for connecting an assistant |
 | GET | `/privacy` | Public privacy policy (HTML, no sign-in, no script). Built from `backend/src/pages/`; contact from `SUPPORT_EMAIL` / `OPERATOR_NAME` |
 | GET | `/delete-account` | Public page for the stores: how to delete an account in the app or by email, and what is deleted or kept |
 | GET | `/v1/me/plan` | Private member dashboard |
