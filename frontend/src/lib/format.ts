@@ -1,9 +1,34 @@
+// Building an Intl formatter costs far more than using one, and lists format an amount and a date per row, so each
+// kind is built once and reused.
+const moneyFormatters = new Map<string, Intl.NumberFormat>();
+const dateFormatters = new Map<string, Intl.DateTimeFormat>();
+
+function moneyFormatter(currency: string) {
+  let formatter = moneyFormatters.get(currency);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat("en-PK", { style: "currency", currency, maximumFractionDigits: 0 });
+    moneyFormatters.set(currency, formatter);
+  }
+  return formatter;
+}
+
+function dateFormatter(options: Intl.DateTimeFormatOptions) {
+  const key = JSON.stringify(options);
+  let formatter = dateFormatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(undefined, options);
+    dateFormatters.set(key, formatter);
+  }
+  return formatter;
+}
+
+/** Date formatters remember the phone's language and time zone, so they are rebuilt when the app comes back to the front. */
+export function resetDateFormatters() {
+  dateFormatters.clear();
+}
+
 export function formatMoney(minor: number, currency = "PKR") {
-  return new Intl.NumberFormat("en-PK", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 0,
-  }).format(minor / 100);
+  return moneyFormatter(currency).format(minor / 100);
 }
 
 export function formatShortDate(value: string) {
@@ -11,13 +36,13 @@ export function formatShortDate(value: string) {
   if (Number.isNaN(date.getTime())) {
     return value;
   }
-  return new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" }).format(date);
+  return dateFormatter({ day: "numeric", month: "short", year: "numeric" }).format(date);
 }
 
 export function formatLongDate(value: string) {
   const date = dateFromIso(value);
   if (Number.isNaN(date.getTime())) return value;
-  const parts = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "long", year: "numeric" }).formatToParts(date);
+  const parts = dateFormatter({ day: "numeric", month: "long", year: "numeric" }).formatToParts(date);
   const day = parts.find((part) => part.type === "day")?.value;
   const month = parts.find((part) => part.type === "month")?.value;
   const year = parts.find((part) => part.type === "year")?.value;
@@ -27,7 +52,7 @@ export function formatLongDate(value: string) {
 export function formatDateTime(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat(undefined, {
+  return dateFormatter({
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -85,7 +110,7 @@ function datePart(parts: Intl.DateTimeFormatPart[], type: Intl.DateTimeFormatPar
 }
 
 function dayAndMonth(value: Date, month: "short" | "long") {
-  const parts = new Intl.DateTimeFormat(undefined, { day: "numeric", month }).formatToParts(value);
+  const parts = dateFormatter({ day: "numeric", month }).formatToParts(value);
   return { day: datePart(parts, "day"), month: datePart(parts, "month") };
 }
 
@@ -136,14 +161,14 @@ export function lastDayOfMonth(ym: string): number {
 export function formatWeekday(iso: string, style: "short" | "long"): string {
   const date = dateFromIso(iso);
   if (!isValidDate(date)) return iso;
-  return new Intl.DateTimeFormat(undefined, { weekday: style }).format(date);
+  return dateFormatter({ weekday: style }).format(date);
 }
 
 export function formatMonth(ym: string, style: "narrow" | "short" | "long", withYear?: boolean): string {
   const parsed = parseYearMonth(ym);
   if (!parsed) return ym;
   const date = new Date(parsed.year, parsed.month - 1, 1, 12);
-  return new Intl.DateTimeFormat(undefined, withYear ? { month: style, year: "numeric" } : { month: style }).format(date);
+  return dateFormatter(withYear ? { month: style, year: "numeric" } : { month: style }).format(date);
 }
 
 /** "9 Sep" (always day first, like formatLongDate). */
@@ -181,4 +206,9 @@ export function relativeDayLabel(iso: string, today: string): string {
   if (diff === -1) return "Yesterday";
   if (diff > 0) return `Upcoming · ${formatLongDate(iso)}`;
   return formatLongDate(iso);
+}
+
+/** "1 entry" | "3 entries". */
+export function plural(count: number, one: string, many: string) {
+  return `${count} ${count === 1 ? one : many}`;
 }

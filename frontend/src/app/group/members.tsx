@@ -15,8 +15,9 @@ import { useToast } from "@/components/ui/Toast";
 import { canRemoveMember, expiryText, inviteEmailError, leaveBlockedText, removeBlockedText, roleLabel } from "@/features/groups/groupRules";
 import { canRemind, remindOutcome, type NudgeStatus } from "@/features/push/pushRules";
 import { useShare } from "@/features/share/useShare";
-import { useLedger } from "@/features/ledger/LedgerProvider";
+import { useLedgerActions, useLedgerPlan } from "@/features/ledger/LedgerProvider";
 import type { GroupPeople, GroupPerson } from "@/features/ledger/types";
+import { goHome } from "@/features/navigation/goHome";
 import { ApiError, errorMessage } from "@/lib/api";
 import { formatMoney } from "@/lib/format";
 
@@ -30,7 +31,8 @@ type Confirming = { kind: "remove"; member: GroupPerson } | { kind: "leave" } | 
 export default function GroupMembersScreen() {
   const params = useLocalSearchParams<{ groupId?: string }>();
   const groupId = typeof params.groupId === "string" ? params.groupId : "";
-  const { plan, getGroupPeople, inviteByEmail, removeMember, leaveGroup, renameGroup, remindMember } = useLedger();
+  const { plan } = useLedgerPlan();
+  const { getGroupPeople, inviteByEmail, removeMember, leaveGroup, renameGroup, remindMember } = useLedgerActions();
   const { shareReminder } = useShare();
   const toast = useToast();
   const group = plan.groups.find((item) => item.id === groupId);
@@ -137,7 +139,7 @@ export default function GroupMembersScreen() {
     setBusy("leave");
     try {
       await leaveGroup(group.id);
-      router.replace("/");
+      goHome();
       toast.success(`You left ${group.name}`, "It's no longer in your plan.");
     } catch (error) {
       setConfirming(null);

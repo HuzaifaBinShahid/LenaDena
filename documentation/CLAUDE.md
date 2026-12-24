@@ -61,14 +61,17 @@ frontend/src/
                            SpaceBackdrop (SVG scene for auth/lock), Clay (3D clay illustrations)
   features/auth/           AuthProvider (password sign-up/in, reset, change, email-link codes), useAuthForm, password/authErrors/authLinks (pure rules), goToSignIn
   features/security/       app lock: biometric capability, preference storage, lock provider and screen
-  features/ledger/         LedgerProvider (all API mutations), types, split math, selectors, demo data, editRules (pure edit/delete rules)
+  features/expenses/       the group expense form: useExpenseForm (state, checks, saving) + one file per step
+  features/entries/        the individual balance form: useEntryForm + its cards
+  features/ledger/         LedgerProvider (puts the store together), ledgerContext (the hooks), useLedgerStore (load, reload, `save`),
+                           actions/ (every API write, by subject), useSettleEntry (settling a balance on screen), types, split math, selectors, demo data, editRules (pure edit/delete rules)
   features/export/         Export my data: file names, the save-and-share step, the Settings card
   features/groups/         group management rules (groupRules, pure), InvitationsBanner, useGroupInvite
   features/push/           push notifications: pushRules (pure), pushDevice (permission, FCM token, register/remove, "asked once" memory), PushBridge (tap routing, token refresh), NotificationsSection (Settings card), PushPrompt (the one-time "Get reminders from friends?" sheet on home)
-  components/ledger/       ConfirmDelete (in-screen confirmation, works on web too)
+  components/ledger/       shared by the two entry forms: DateField, ReceiptField, DeleteEntry + useConfirmedDelete, FormLoading, ConfirmDelete (in-screen confirmation, works on web too)
   features/preferences/    theme / email tone / voice locale (expo-sqlite localStorage)
-  features/capture/        on-device OCR + speech adapters (native-module guarded)
-  features/home/           tab views (+ homeChrome: per-tab top surface / status bar)
+  features/capture/        on-device OCR + speech adapters (native-module guarded); useReceipt and useDictation for forms
+  features/home/           tab views (+ homeChrome: per-tab top surface / status bar); activity/ and groups/ hold those tabs' sections
   features/people/         People: pure helpers (balances, search, tints), PeopleStrip (home), PersonPicker, routes
   features/settings/       AppearancePicker (Light / Dark / System previews)
   components/people/       PersonAvatar, PersonRow, PersonChip, PersonHeroCard, BalanceChip
@@ -137,6 +140,13 @@ Provider order in `_layout.tsx`: `GestureHandlerRootView > SafeAreaProvider > To
 - **Money**: integer minor units, percentages in basis points, totals per currency.
 - **Backend**: every route has TypeBox body/params/response schemas; throw `DomainError` subclasses; financial writes require `idempotency-key`. `exactOptionalPropertyTypes` is on — never pass `undefined` to optional SDK fields, spread conditionally.
 - **File uploads on native**: Expo replaces global `fetch` with `expo/fetch`, which throws "Unsupported FormDataPart implementation" for React Native `{ uri, name, type }` FormData parts. Native multipart uploads go through `XMLHttpRequest` (`postNativeForm` in `lib/api.ts`); keep `fetch` for web only.
+- **Going Home**: after a save use `goHome(tab?)` (`features/navigation`), never `router.replace("/")` on a screen opened from Home: that stacks a second live Home on the first and slows the app with every save.
+- **Screens only compose** (2026-12-24): a screen or tab view puts sections together. State, checks and saving go in a `use…` hook next to the sections (`useExpenseForm`, `useEntryForm`, `useActivityFilters`), and words or rules without React go in a plain tested file (`activityCopy.ts`). Every file in `src/app/` is a route, so sections live in `features/`, never there.
+- **Saving**: every write in `features/ledger/actions/` goes through `save(write, patch?)`: it waits for the server to confirm, applies the known change (`features/ledger/planPatches.ts`, pure and tested) and reloads the plan in the background. Never `await refresh()` in a write. Group balances and new group expenses or claims have no patch: they appear with the reload.
+- **Reading the ledger**: use the narrow hooks: `useLedgerPlan()` (data), `useLedgerActions()` (saving, stable), `useInvitations()`. `useLedger()` draws again on any change and stays only for the frozen lock screen. A reload goes through `lib/shareUnchanged.ts`, so unchanged items keep their identity: keep list rows in `memo` with stable props (see `features/home/ActivityRow.tsx`).
+- **Home tabs stay mounted**: `features/home/TabPane.tsx` folds a hidden tab to zero height and holds its plan; `useOpenedTabs` prepares the others after the plan loads. Mounting is not "being visited": use `useTabActive()` for work that belongs to a visit. Tab filters are kept between visits.
+- **Long lists**: inside `Screen` or a home tab use `useGrowingCount` (`components/layout/NearEnd.tsx`) with `takeRows`; it draws 20 rows and more near the end of the scroll. Call it in a component below the scroll view.
+- **Formatting**: use the helpers in `lib/format.ts`; they reuse their Intl formatters (building one per row is slow).
 - **Typed routes**: dynamic `router.replace(stringVar)` needs an `Href` cast.
 - Expo Go lacks speech recognition and Face ID; OCR/speech/share intake need a dev build (`expo prebuild && expo run:ios`).
 

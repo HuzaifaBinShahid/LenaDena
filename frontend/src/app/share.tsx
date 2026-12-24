@@ -10,6 +10,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
 import { useToast } from "@/components/ui/Toast";
 import { useTheme } from "@/theme/ThemeProvider";
+import { goHome } from "@/features/navigation/goHome";
 
 export default function ShareScreen() {
   const { resolvedSharedPayloads, isResolving, error, clearSharedPayloads } = useIncomingShare();
@@ -42,7 +43,7 @@ export default function ShareScreen() {
             <Text className="flex-1 text-[13px] leading-5 text-slate">Only this image was received, never the chat, contacts or conversation name. Nothing uploads until you save the expense.</Text>
           </View>
           <Button label="Choose group and scan" icon="arrow-right" iconSide="right" size="lg" fullWidth onPress={continueToExpense} />
-          <Button label="Discard" icon="trash-2" variant="ghost" fullWidth onPress={() => { clearSharedPayloads(); router.replace("/"); }} />
+          <Button label="Discard" icon="trash-2" variant="ghost" fullWidth onPress={() => { clearSharedPayloads(); goHome(); }} />
         </View>
       ) : null}
       {!isResolving && !image ? (

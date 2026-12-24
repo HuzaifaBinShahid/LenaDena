@@ -19,7 +19,7 @@ import { Spinner } from "@/components/ui/Spinner";
 import { Switch } from "@/components/ui/Switch";
 import { useToast } from "@/components/ui/Toast";
 import { Touch } from "@/components/ui/Touch";
-import { useLedger } from "@/features/ledger/LedgerProvider";
+import { useLedgerActions, useLedgerPlan } from "@/features/ledger/LedgerProvider";
 import { getPlanState } from "@/features/ledger/planState";
 import type { UpdatePersonInput } from "@/features/ledger/types";
 import { findPersonByName, personEmailError, personFirstName, personNameError } from "@/features/people/people";
@@ -28,14 +28,11 @@ import { usePeopleSummaries } from "@/features/people/usePeople";
 import { usePersonInvite } from "@/features/people/usePersonInvite";
 import { useAppLock } from "@/features/security/AppLockProvider";
 import { errorMessage } from "@/lib/api";
+import { plural } from "@/lib/format";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
 import { colors } from "@/theme/tokens";
 
 const AVATAR = 104;
-
-function plural(count: number, one: string, many: string) {
-  return `${count} ${count === 1 ? one : many}`;
-}
 
 /**
  * Add a person, or edit one (`?id=`). Not a plain form: a live contact card on the brand shell leads the page and
@@ -45,7 +42,8 @@ function plural(count: number, one: string, many: string) {
 export default function PersonFormScreen() {
   const params = useLocalSearchParams<{ id?: string; name?: string }>();
   const editingId = typeof params.id === "string" && params.id ? params.id : undefined;
-  const { plan, connection, refresh, createPerson, updatePerson, deletePerson, invitePerson } = useLedger();
+  const { plan, connection } = useLedgerPlan();
+  const { refresh, createPerson, updatePerson, deletePerson, invitePerson } = useLedgerActions();
   const { share: shareInvite, sharing } = usePersonInvite();
   const { runWithoutLocking } = useAppLock();
   const toast = useToast();

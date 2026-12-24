@@ -3,6 +3,7 @@ import { StyleSheet } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { NearEndContext, useNearEndSource } from "@/components/layout/NearEnd";
 import { useTheme } from "@/theme/ThemeProvider";
 
 type ScreenProps = {
@@ -22,6 +23,7 @@ const KEYBOARD_CLEARANCE = 72;
 
 export function Screen({ children, scroll = true, className = "", topColor }: ScreenProps) {
   const { colors, isDark } = useTheme();
+  const { scrollProps, nearEnd } = useNearEndSource();
   const statusBar = <StatusBar style={isDark ? "light" : "dark"} />;
   if (!scroll) {
     return <SafeAreaView className={`flex-1 ${className}`} style={{ backgroundColor: colors.canvas }}>{statusBar}{children}</SafeAreaView>;
@@ -30,13 +32,14 @@ export function Screen({ children, scroll = true, className = "", topColor }: Sc
     <SafeAreaView className={`flex-1 ${className}`} style={{ backgroundColor: topColor ?? colors.canvas }} edges={["top"]}>
       {statusBar}
       <KeyboardAwareScrollView
+        {...scrollProps}
         bottomOffset={KEYBOARD_CLEARANCE}
         keyboardShouldPersistTaps="handled"
         style={topColor ? { backgroundColor: colors.canvas } : undefined}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {children}
+        <NearEndContext.Provider value={nearEnd}>{children}</NearEndContext.Provider>
       </KeyboardAwareScrollView>
     </SafeAreaView>
   );

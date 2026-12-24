@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { Share } from "react-native";
 import { useToast } from "@/components/ui/Toast";
-import { useLedger } from "@/features/ledger/LedgerProvider";
+import { useLedgerActions, useLedgerPlan } from "@/features/ledger/LedgerProvider";
 import { APP_DOWNLOAD_URL, buildInviteMessage, inviteShareTitle } from "@/features/people/invite";
 import { personFirstName } from "@/features/people/people";
 import { useAppLock } from "@/features/security/AppLockProvider";
@@ -17,7 +17,8 @@ type InviteTarget = { id: string; name: string; email?: string | undefined };
  *   whether the invite was queued. Presses while one is in flight are ignored.
  */
 export function usePersonInvite() {
-  const { plan, invitePerson } = useLedger();
+  const { plan } = useLedgerPlan();
+  const { invitePerson } = useLedgerActions();
   const { runWithoutLocking } = useAppLock();
   const toast = useToast();
   const [emailing, setEmailing] = useState(false);

@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { Share } from "react-native";
 import { useToast } from "@/components/ui/Toast";
-import { useLedger } from "@/features/ledger/LedgerProvider";
+import { useLedgerActions } from "@/features/ledger/LedgerProvider";
 import type { Group } from "@/features/ledger/types";
 import { useAppLock } from "@/features/security/AppLockProvider";
 import { errorMessage } from "@/lib/api";
@@ -11,7 +11,7 @@ import { errorMessage } from "@/lib/api";
  * Presses while an invite is in flight are ignored.
  */
 export function useGroupInvite(group?: Group): { invite: () => Promise<void>; inviting: boolean } {
-  const { createInvite } = useLedger();
+  const { createInvite } = useLedgerActions();
   const { runWithoutLocking } = useAppLock();
   const toast = useToast();
   const [inviting, setInviting] = useState(false);

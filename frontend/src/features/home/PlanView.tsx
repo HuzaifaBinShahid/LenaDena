@@ -1,4 +1,4 @@
-import { createElement, useMemo } from "react";
+import { createElement, memo, useMemo } from "react";
 import { StyleSheet, Text as NativeText, useWindowDimensions, View } from "react-native";
 import { router } from "expo-router";
 import { EntryTile } from "@/components/ui/EntryTile";
@@ -9,12 +9,13 @@ import { BalanceMovers } from "@/features/home/BalanceMovers";
 import { QuickActions } from "@/features/home/QuickActions";
 import type { HomeTabProps } from "@/features/home/tab-props";
 import { getBalanceMovers, getNetChange, hasBalanceHistory } from "@/features/ledger/balanceSeries";
-import { useLedger } from "@/features/ledger/LedgerProvider";
+import { useLedgerPlan } from "@/features/ledger/LedgerProvider";
 import { getPlanState, type PlanState } from "@/features/ledger/planState";
 import { getOpenBalanceTotals } from "@/features/ledger/selectors";
 import type { Plan, Settlement } from "@/features/ledger/types";
 import { PeopleStrip } from "@/features/people/PeopleStrip";
-import { formatMoney, formatShortDate, todayDate } from "@/lib/format";
+import { formatMoney, formatShortDate } from "@/lib/format";
+import { useToday } from "@/lib/useToday";
 import { layout } from "@/theme/layout";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
 
@@ -56,12 +57,12 @@ function buildPages(plan: Plan, planState: PlanState, today: string): BalancePag
 }
 
 /** Plan tab: balance pager, the payment waiting for review, quick actions, people and top movers. */
-export function PlanView({ onAddEntry, onChangeTab }: HomeTabProps) {
-  const { plan, connection } = useLedger();
+export const PlanView = memo(function PlanView({ onAddEntry, onChangeTab }: HomeTabProps) {
+  const { plan, connection } = useLedgerPlan();
   const { width } = useWindowDimensions();
   const column = Math.min(width, layout.contentMax);
   const planState = getPlanState(plan, connection);
-  const today = todayDate();
+  const today = useToday();
   const pages = useMemo(() => buildPages(plan, planState, today), [plan, planState, today]);
   const movers = useMemo(() => (planState === "ready" ? getBalanceMovers(plan, { today, days: 30, limit: 4 }) : []), [plan, planState, today]);
   const waiting = planState === "loading" || planState === "offline";
@@ -75,7 +76,7 @@ export function PlanView({ onAddEntry, onChangeTab }: HomeTabProps) {
       <BalanceMovers movers={movers} planState={planState} hasGroups={plan.groups.length > 0} column={column} />
     </View>
   );
-}
+});
 
 function reviewSubtitle(review: Settlement, plan: Plan) {
   const name = review.eventName?.trim() || plan.groups.find((group) => group.id === review.groupId)?.name || "Payment";

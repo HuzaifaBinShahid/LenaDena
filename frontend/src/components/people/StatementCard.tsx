@@ -3,7 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { InviteCard, InviteRow } from "@/components/people/InviteCard";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
-import { useLedger } from "@/features/ledger/LedgerProvider";
+import { useLedgerActions } from "@/features/ledger/LedgerProvider";
 import type { Person, ReminderFrequency, TransactionItem } from "@/features/ledger/types";
 import { reminderDetail } from "@/features/people/emailSettings";
 import { isHistoryPersonId, personFirstName } from "@/features/people/people";
@@ -23,7 +23,7 @@ const CHOICES: ReadonlyArray<{ value: ReminderFrequency; label: string }> = [
  * but not email.
  */
 export function StatementCard({ person, entries }: { person: Person; entries: readonly TransactionItem[] }) {
-  const { emailPerson, updatePerson } = useLedger();
+  const { emailPerson, updatePerson } = useLedgerActions();
   const { shareStatement, sharing } = useShare();
   const toast = useToast();
   const [sentKey, setSentKey] = useState<string | null>(null);

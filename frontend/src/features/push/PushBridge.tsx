@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
-import { useRouter, type Href } from "expo-router";
+import { usePathname, useRouter, type Href } from "expo-router";
 import { useAuth } from "@/features/auth/AuthProvider";
+import { goHome } from "@/features/navigation/goHome";
 import { PUSH_AVAILABLE, syncPush } from "./pushDevice";
 import { targetForNotification } from "./pushRules";
 
@@ -14,6 +15,7 @@ type Notifications = typeof import("expo-notifications");
 export function PushBridge() {
   const { session, ready } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
   const userId = session?.user.id;
   const handledRef = useRef<string | null>(null);
   const openRef = useRef<(data: unknown) => void>(() => undefined);
@@ -23,7 +25,9 @@ export function PushBridge() {
     if (!userId) return;
     const target = targetForNotification(data);
     if (!target) return;
-    if (target.kind === "reviews") router.push({ pathname: "/", params: { tab: "reviews" } } as Href);
+    // Already on Home: switch its tab. Elsewhere Home opens on top, so going back returns to a half-filled form.
+    if (target.kind === "reviews" && pathname === "/") goHome("reviews");
+    else if (target.kind === "reviews") router.push({ pathname: "/", params: { tab: "reviews" } } as Href);
     else router.push((target.kind === "invitations" ? "/invitations" : `/group/${target.groupId}`) as Href);
   };
 

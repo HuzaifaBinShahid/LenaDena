@@ -14,9 +14,10 @@ import { Spinner } from "@/components/ui/Spinner";
 import { useToast } from "@/components/ui/Toast";
 import { groupSkin } from "@/features/groups/groupSkin";
 import { useGroupInvite } from "@/features/groups/useGroupInvite";
-import { useLedger } from "@/features/ledger/LedgerProvider";
+import { useLedgerActions, useLedgerPlan } from "@/features/ledger/LedgerProvider";
 import { getPlanState } from "@/features/ledger/planState";
 import { useAppLock } from "@/features/security/AppLockProvider";
+import { goHome } from "@/features/navigation/goHome";
 import { errorMessage } from "@/lib/api";
 import { firstName, formatMoney, toMinorUnits } from "@/lib/format";
 import { layout } from "@/theme/layout";
@@ -27,7 +28,8 @@ const SCREEN_GUTTER = 18;
 
 export default function ClaimPaymentScreen() {
   const { groupId } = useLocalSearchParams<{ groupId?: string }>();
-  const { plan, connection, claimSettlement } = useLedger();
+  const { plan, connection } = useLedgerPlan();
+  const { claimSettlement } = useLedgerActions();
   const { runWithoutLocking } = useAppLock();
   const toast = useToast();
   const { isDark } = useTheme();
@@ -63,7 +65,7 @@ export default function ClaimPaymentScreen() {
     setSaving(true);
     try {
       await claimSettlement({ groupId: group.id, recipientMemberId: recipientId, amountMinor, note: note.trim() || undefined, proofUri });
-      router.replace({ pathname: "/", params: { tab: "reviews" } });
+      goHome("reviews");
       toast.success("Payment sent for review", `${recipientName} can confirm it. Track it here under Payments.`);
     } catch (error) {
       toast.error("Couldn't submit the payment", errorMessage(error));

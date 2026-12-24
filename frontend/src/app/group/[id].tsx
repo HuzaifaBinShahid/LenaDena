@@ -20,9 +20,9 @@ import { Screen } from "@/components/ui/Screen";
 import { Spinner } from "@/components/ui/Spinner";
 import { groupSkin } from "@/features/groups/groupSkin";
 import { useGroupInvite } from "@/features/groups/useGroupInvite";
-import { GroupExpenses } from "@/features/home/GroupsView";
+import { GroupExpenses } from "@/features/groups/GroupExpenses";
 import { indexGroupTransactions } from "@/features/ledger/groupLedger";
-import { useLedger } from "@/features/ledger/LedgerProvider";
+import { useLedgerActions, useLedgerPlan } from "@/features/ledger/LedgerProvider";
 import { getPlanState } from "@/features/ledger/planState";
 import type { TransactionItem } from "@/features/ledger/types";
 import { layout } from "@/theme/layout";
@@ -39,7 +39,8 @@ const BAND_PAD = 20;
 
 export default function GroupDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { plan, connection, refresh } = useLedger();
+  const { plan, connection } = useLedgerPlan();
+  const { refresh } = useLedgerActions();
   const styles = useStyles();
   const { colors: theme } = useTheme();
   const { width: windowWidth } = useWindowDimensions();
