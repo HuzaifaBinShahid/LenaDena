@@ -207,3 +207,8 @@ export function relativeDayLabel(iso: string, today: string): string {
   if (diff > 0) return `Upcoming · ${formatLongDate(iso)}`;
   return formatLongDate(iso);
 }
+
+/** "1 entry" | "3 entries". */
+export function plural(count: number, one: string, many: string) {
+  return `${count} ${count === 1 ? one : many}`;
+}

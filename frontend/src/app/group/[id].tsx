@@ -20,7 +20,7 @@ import { Screen } from "@/components/ui/Screen";
 import { Spinner } from "@/components/ui/Spinner";
 import { groupSkin } from "@/features/groups/groupSkin";
 import { useGroupInvite } from "@/features/groups/useGroupInvite";
-import { GroupExpenses } from "@/features/home/GroupsView";
+import { GroupExpenses } from "@/features/groups/GroupExpenses";
 import { indexGroupTransactions } from "@/features/ledger/groupLedger";
 import { useLedgerActions, useLedgerPlan } from "@/features/ledger/LedgerProvider";
 import { getPlanState } from "@/features/ledger/planState";

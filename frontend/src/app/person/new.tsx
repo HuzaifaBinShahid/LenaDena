@@ -28,14 +28,11 @@ import { usePeopleSummaries } from "@/features/people/usePeople";
 import { usePersonInvite } from "@/features/people/usePersonInvite";
 import { useAppLock } from "@/features/security/AppLockProvider";
 import { errorMessage } from "@/lib/api";
+import { plural } from "@/lib/format";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
 import { colors } from "@/theme/tokens";
 
 const AVATAR = 104;
-
-function plural(count: number, one: string, many: string) {
-  return `${count} ${count === 1 ? one : many}`;
-}
 
 /**
  * Add a person, or edit one (`?id=`). Not a plain form: a live contact card on the brand shell leads the page and
