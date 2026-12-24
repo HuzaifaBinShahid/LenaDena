@@ -101,6 +101,7 @@ export function privacyPage(contact: PageContact): string {
 <li><strong>People you email</strong> receive what you send them.</li>
 <li><strong>The person you remind, invite or pay</strong> gets a notification on their phone, if they switched notifications on. It names you (first name), the group and, for a reminder or a payment, the amount. The same goes for the person who reviews your payment: you are told when they confirm it or say it needs attention.</li>
 <li><strong>Our service providers</strong> handle information only to run LenaDena for us: Supabase (sign-in, database and private file storage), Vercel (runs our server), Brevo (delivers emails) and, only if you switch notifications on, Google Firebase Cloud Messaging (delivers notifications to phones: it receives your phone's device token and the text of each notification).</li>
+<li><strong>An assistant you connect</strong>, such as Claude, only if you sign in and approve it yourself. It can read who owes whom and how much, the names of people you saved, and your groups with their members' names and your latest entries. It cannot change anything. What it reads is then handled under that assistant's own privacy policy.</li>
 <li><strong>No one else.</strong> We do not sell or rent your information and we do not give it to advertisers. We would share it only if the law required us to.</li>
 </ul>
 
@@ -115,6 +116,7 @@ export function privacyPage(contact: PageContact): string {
 <li>Change your name, photo and settings in the app, and change your password there too.</li>
 <li>Edit or delete the expenses and balances you add. An individual balance can always be changed, with one limit: once a payment is recorded on it, who owes whom and the currency stay as they are. A shared expense can be changed by the person who added or paid it, and deleted by them or by the group's owner or admin.</li>
 <li>Switch email reminders off for any person you saved, switch notifications off (Settings, then Notifications) and switch the app lock off.</li>
+<li>Disconnect an assistant in that assistant's own settings, or write to ${write} and we will end its access. Deleting your account ends it too.</li>
 <li><strong>Delete your account</strong> in the app, or ask us to do it: see <a href="/delete-account">how to delete your account</a>.</li>
 <li><strong>Download a copy of your records</strong> in the app: Settings, then Export my data, as a spreadsheet (CSV) or as a complete file (JSON). It holds your own records (including which phones are registered for notifications, but not their codes) and shows other people by name only. Photos and receipt images are not in it.</li>
 <li>To get those photos, to have something corrected or to ask a question about your information, write to ${write}. We aim to answer within 30 days.</li>

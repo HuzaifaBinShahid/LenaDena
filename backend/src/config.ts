@@ -35,9 +35,28 @@ export type AppConfig = {
    * (SLOW_REQUEST_MS, default 1500, at least 100). Vercel stops a function after 10 seconds on the free plan.
    */
   slowRequestMs: number;
+  /**
+   * MCP_ENABLED=true serves the MCP endpoint at /mcp: demo data for this computer in demo mode, or the signed-in
+   * person's own ledger behind Supabase's OAuth server (needs publicApiUrl and the publishable key; see routes/mcp.ts).
+   */
+  mcpEnabled?: boolean;
+  /** This API's own public origin (PUBLIC_API_URL), named in the OAuth metadata assistants read. https, or http on localhost. */
+  publicApiUrl?: string;
 };
 
 const DEFAULT_SLOW_REQUEST_MS = 1500;
+
+/** The origin of an https address (or http on this computer); anything else counts as unset. */
+function publicOrigin(raw: string | undefined): string | undefined {
+  if (!raw?.trim()) return undefined;
+  try {
+    const url = new URL(raw.trim());
+    const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
+    return url.protocol === "https:" || (url.protocol === "http:" && local) ? url.origin : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 /** The same loose shape the app uses for typed addresses: no spaces or markup characters, one @, a dot in the domain. */
 const emailAddress = /^[^\s@<>"'`]+@[^\s@<>"'`]+\.[^\s@<>"'`]+$/;
@@ -65,6 +84,8 @@ export function loadConfig(overrides: Partial<AppConfig> = {}): AppConfig {
   // A threshold is only a logging aid, so a bad value falls back to the default instead of stopping the API.
   const rawSlow = Number(overrides.slowRequestMs ?? process.env.SLOW_REQUEST_MS);
   const slowRequestMs = Number.isFinite(rawSlow) && rawSlow >= 100 ? Math.round(rawSlow) : DEFAULT_SLOW_REQUEST_MS;
+  const mcpEnabled = overrides.mcpEnabled ?? process.env.MCP_ENABLED === "true";
+  const publicApiUrl = publicOrigin(overrides.publicApiUrl ?? process.env.PUBLIC_API_URL);
   const config: AppConfig = {
     nodeEnv,
     slowRequestMs,
@@ -82,6 +103,8 @@ export function loadConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     ...(operatorName ? { operatorName } : {}),
     ...(firebase ? { firebase } : {}),
     ...(rawFirebase && !firebase ? { firebaseInvalid: true } : {}),
+    ...(mcpEnabled ? { mcpEnabled: true } : {}),
+    ...(publicApiUrl ? { publicApiUrl } : {}),
   };
   if (!Number.isInteger(config.port) || config.port < 1 || config.port > 65535) {
     throw new Error("PORT must be an integer between 1 and 65535");

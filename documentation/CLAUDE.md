@@ -34,6 +34,7 @@ pnpm --filter @lenadena/frontend exec expo start --clear   # after NativeWind/Me
 - Accounts use Supabase Auth directly (email + password). The backend has no sign-in routes: it only checks the bearer token and that the email is confirmed. See "Authentication" below.
 - Never read, print, or commit `backend/.env` or `frontend/.env.local`. The Supabase secret key must never reach the frontend. The same goes for `FIREBASE_SERVICE_ACCOUNT_JSON` (backend only, optional: it turns push notifications on).
 - `EXPO_PUBLIC_API_URL` defaults to `http://localhost:3000`; a physical phone needs the computer's LAN IP.
+- **MCP endpoint (branch `feat/mcp-connector`, not live)**: `POST /mcp` (`routes/mcp.ts`, tools in `mcp/`) lets an assistant read balances, people and group details; read-only. Needs `MCP_ENABLED=true`. Demo mode: demo data, this computer only (`AUTH_MODE=demo MCP_ENABLED=true HOST=127.0.0.1 node --import tsx src/server.ts` in `backend/`). Real accounts: Supabase's OAuth server plus our approval page (`routes/oauth.ts`, `oauth/`, `pages/oauthConsent.ts`) and `PUBLIC_API_URL`; setup in DEPLOYMENT.md, "Assistants (MCP)". Tokens with a `client_id` claim work only on `/mcp`: never loosen that in `plugins/auth.ts`, they would reach writes and account deletion. Migration `202612230018` is not applied. Tested against a fake Supabase and in a browser, not against the hosted project.
 
 ## Repository map
 

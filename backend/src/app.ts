@@ -26,6 +26,8 @@ import { FcmPushSender, type FcmFetcher, type PushSender } from "./push/fcm.js";
 import { googleCallName, traced } from "./observability/upstream.js";
 import { timingPlugin } from "./plugins/timing.js";
 import { ledgerRoutes } from "./routes/ledger.js";
+import { mcpMode, mcpRoutes } from "./routes/mcp.js";
+import { oauthRoutes } from "./routes/oauth.js";
 import { peopleRoutes } from "./routes/people.js";
 import { voiceRoutes } from "./routes/voice.js";
 import type { VoiceTranscriber } from "./voice/DeepgramTranscriber.js";
@@ -109,6 +111,13 @@ export async function buildApp(options: BuildOptions = {}) {
   await app.register(pushRoutes, { prefix: "/v1", ...(pushSender ? { sender: pushSender } : {}) });
   await app.register(peopleRoutes, { prefix: "/v1", config });
   await app.register(voiceRoutes, { prefix: "/v1", config, ...(options.voiceTranscriber ? { transcriber: options.voiceTranscriber } : {}) });
+  const mcp = mcpMode(config);
+  if (mcp) {
+    await app.register(mcpRoutes, { mode: mcp });
+    if (mcp === "oauth") await app.register(oauthRoutes, { config });
+  } else if (config.mcpEnabled) {
+    app.log.warn("MCP_ENABLED is set, but the MCP endpoint stays off: real sign-in needs PUBLIC_API_URL (https) and SUPABASE_PUBLISHABLE_KEY, and demo mode never runs in production");
+  }
 
   return { app, config };
 }
