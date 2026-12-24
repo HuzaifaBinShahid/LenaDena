@@ -2,6 +2,8 @@
 // Pure rules; components/layout/NearEnd.tsx connects them to a scroll view.
 
 export const ROWS_PER_PART = 20;
+/** The first part is small, enough for the first screens, so opening a list is quick. */
+export const FIRST_ROWS = 8;
 /** How many screens before the end the next part starts, so it is ready when the scroll gets there. */
 const SCREENS_AHEAD = 1.5;
 

@@ -1,6 +1,6 @@
 import { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from "react-native";
-import { isNearEnd, ROWS_PER_PART, type ScrollPosition } from "@/lib/growingList";
+import { FIRST_ROWS, isNearEnd, ROWS_PER_PART, type ScrollPosition } from "@/lib/growingList";
 
 type Listener = () => void;
 export type NearEnd = { subscribe: (listener: Listener) => () => void };
@@ -43,8 +43,8 @@ export function useNearEndSource() {
  */
 export function useGrowingCount(total: number, listKey: string) {
   const nearEnd = useContext(NearEndContext);
-  const [state, setState] = useState({ listKey, count: ROWS_PER_PART });
-  const count = state.listKey === listKey ? state.count : ROWS_PER_PART;
+  const [state, setState] = useState({ listKey, count: FIRST_ROWS });
+  const count = state.listKey === listKey ? state.count : FIRST_ROWS;
   // Grows from what is on screen, so several scroll events before the next draw still add one part.
   const drawn = useRef({ listKey, count });
   useEffect(() => { drawn.current = { listKey, count }; }, [count, listKey]);
