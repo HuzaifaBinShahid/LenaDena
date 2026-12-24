@@ -35,7 +35,7 @@ Last updated: 2026-09-14
 ## UI contract
 
 - There is one exported base `Button`, one `Input`, one `Field`, one `TopTabs`, one `Switch`, one `Spinner`, one account `Avatar`, and one `ToastProvider`. Saved People (not accounts) use `PersonAvatar` in `components/people` — fixed name-hash tints, any size, balance status rings.
-- Feedback (results, errors, hints) uses `useToast()`: stacked toasts slide in from the top right, can be swiped right or tapped away, pause while touched, and announce to screen readers. Pastel status panels (`bg-gold-soft`, `bg-mint-soft` boxes) are rejected by the product owner; explanatory copy is a quiet inline line instead. Native `Alert` is only for two-choice confirmations.
+- Feedback (results, errors, hints) uses `useToast()`: toasts drop in from the top like iPhone notifications, can be swiped up or tapped away, pause while touched, and announce to screen readers. Pastel status panels (`bg-gold-soft`, `bg-mint-soft` boxes) are rejected by the product owner; explanatory copy is a quiet inline line instead. Native `Alert` is only for two-choice confirmations.
 - `Input` and `Field` have a `dark` appearance and `Button` has a `gradient` variant for the space-themed auth and lock screens; `SpaceBackdrop` is the shared illustration there.
 - `Badge` and status pills are neutral outlines with a small semantic dot; color never fills the pill.
 - All visible copy uses the shared `Text` primitive and locally bundled Manrope weights; text inputs use the same family.
