@@ -1,4 +1,4 @@
-import { createElement } from "react";
+import { createElement, memo } from "react";
 import { Platform, StyleSheet, Text as NativeText, useWindowDimensions, View } from "react-native";
 import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -93,7 +93,7 @@ export function TabDock<T extends string>({ tabs, value, onChange, centerAction,
 
   const [first, second, third, fourth] = tabs;
   const renderTab = (tab: DockTab<T>) => (
-    <DockItem key={tab.key} tab={tab} selected={tab.key === value} barColor={barColor} onPress={() => onChange(tab.key)} />
+    <DockItem key={tab.key} tab={tab} selected={tab.key === value} barColor={barColor} onChange={onChange as (key: string) => void} />
   );
 
   return createElement(
@@ -111,10 +111,7 @@ export function TabDock<T extends string>({ tabs, value, onChange, centerAction,
     createElement(
       View,
       { pointerEvents: "none", style: [styles.bar, { top: RISE - 1, width: W, height: barHeight + 1 }] },
-      <Svg width={W} height={barHeight + 1}>
-        <Path d={barPath(W, barHeight, 1, capped, false)} fill={barColor} />
-        <Path d={barPath(W, barHeight, 1, capped, true)} fill="none" stroke={isDark ? EDGE_DARK : EDGE_LIGHT} strokeWidth={1} />
-      </Svg>,
+      <DockBar width={W} height={barHeight} rounded={capped} color={barColor} edge={isDark ? EDGE_DARK : EDGE_LIGHT} />,
     ),
     // Swallows taps between items so they never reach the cards scrolling behind the bar.
     createElement(View, { style: [styles.blocker, { top: RISE }] }),
@@ -142,7 +139,19 @@ export function TabDock<T extends string>({ tabs, value, onChange, centerAction,
   );
 }
 
-function DockItem<T extends string>({ tab, selected, barColor, onPress }: { tab: DockTab<T>; selected: boolean; barColor: string; onPress: () => void }) {
+const DockBar = memo(function DockBar({ width, height, rounded, color, edge }: { width: number; height: number; rounded: boolean; color: string; edge: string }) {
+  return (
+    <Svg width={width} height={height + 1}>
+      <Path d={barPath(width, height, 1, rounded, false)} fill={color} />
+      <Path d={barPath(width, height, 1, rounded, true)} fill="none" stroke={edge} strokeWidth={1} />
+    </Svg>
+  );
+});
+
+type DockItemProps = { tab: DockTab<string>; selected: boolean; barColor: string; onChange: (key: string) => void };
+
+/** Memoised, so a tap draws only the tab that was left and the one that was chosen. */
+const DockItem = memo(function DockItem({ tab, selected, barColor, onChange }: DockItemProps) {
   const reduceMotion = useReducedMotion();
   const badge = tab.badge && tab.badge > 0 ? tab.badge : 0;
   const label = badge ? `${tab.label}, ${badge} pending` : tab.label;
@@ -159,7 +168,7 @@ function DockItem<T extends string>({ tab, selected, barColor, onPress }: { tab:
 
   return (
     <Touch
-      onPress={onPress}
+      onPress={() => onChange(tab.key)}
       containerStyle={styles.slot}
       pressableStyle={styles.item}
       pressedScale={0.92}
@@ -191,7 +200,7 @@ function DockItem<T extends string>({ tab, selected, barColor, onPress }: { tab:
       )}
     </Touch>
   );
-}
+});
 
 const styles = StyleSheet.create({
   wrapper: {
