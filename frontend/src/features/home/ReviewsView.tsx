@@ -9,7 +9,7 @@ import { CornerBadge, EntryTile } from "@/components/ui/EntryTile";
 import { LedgerList, LedgerRow } from "@/components/ui/LedgerRow";
 import { Spinner } from "@/components/ui/Spinner";
 import type { HomeTabProps } from "@/features/home/tab-props";
-import { useTabActive } from "@/features/home/TabPane";
+import { useTabActive } from "@/features/home/TabPage";
 import { useLedgerActions, useLedgerPlan } from "@/features/ledger/LedgerProvider";
 import { getPlanState } from "@/features/ledger/planState";
 import type { CornerBadgeKind } from "@/features/ledger/rowCopy";

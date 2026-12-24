@@ -30,3 +30,8 @@ export function isNewAccount(plan: Plan, now: number = Date.now()): boolean {
   if (Number.isNaN(created)) return true;
   return now - created < NEW_ACCOUNT_MS;
 }
+
+/** Payments that need an answer: ones to confirm, and sent ones whose review window has ended. */
+export function reviewsWaiting(plan: Pick<Plan, "reviews" | "claims">): number {
+  return plan.reviews.length + plan.claims.filter((claim) => claim.canSelfSettle).length;
+}

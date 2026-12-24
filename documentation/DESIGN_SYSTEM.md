@@ -31,7 +31,7 @@ These screens follow the Login / SignUp reference, translated into LenaDena's pa
 
 ## Feedback
 
-- Toasts are dark plum cards with a tinted tone icon (success mint, error coral, warning amber, info lavender), a bold title, an optional message, and an optional action. They stack newest first (three at most) at the top right, spring in from the right, reflow smoothly, and leave by timeout, tap, or a swipe to the right. Errors and longer messages stay longer.
+- Toasts look and move like iPhone notifications: a wide rounded card in the theme's raised colour, a filled tone icon (success mint, error coral, warning amber, info violet), a 17 point bold title, a 15.5 point message and an optional action. They drop in from above the screen, settle without a bounce, stack newest first (two at most), and leave upwards by timeout, tap or a swipe up. Errors and longer messages stay longer.
 - Pastel filled panels for status or explanation are not used. Explanatory copy is a quiet inline line; state belongs in a toast, a badge, or the screen itself.
 
 ## Foundations

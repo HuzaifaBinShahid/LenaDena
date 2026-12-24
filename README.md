@@ -13,7 +13,7 @@ The canonical technical identifiers are `lenadena` for the Expo slug and deep-li
 
 - Email accounts with persistent profiles, editable names, private profile-photo uploads, and a no-credentials demo path. Accounts sign up and sign in with email and password (email confirmation, forgot, reset and change password).
 - Optional biometric app lock (Face ID, Touch ID, fingerprint, or face unlock with passcode fallback), a lock delay setting, and Face ID / fingerprint sign-in (the password stays behind biometrics on that phone).
-- App-wide toasts that slide in from the top right for results, errors, and hints.
+- App-wide notifications that drop in from the top for results, errors, and hints.
 - A space-themed sign-up, sign-in, and lock experience based on the supplied Login / SignUp Figma reference, with a split layout on wide screens.
 - Personal My plan dashboard.
 - Individual expense and loan balances that do not require a group or invite.

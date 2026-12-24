@@ -7,7 +7,7 @@ describe("toast queue", () => {
   it("shows the newest toast first and caps the stack", () => {
     let queue: ToastRecord[] = [];
     for (let id = 1; id <= 5; id += 1) queue = enqueueToast(queue, toast(id));
-    expect(queue.map((item) => item.id)).toEqual([5, 4, 3]);
+    expect(queue.map((item) => item.id)).toEqual([5, 4]);
     expect(queue).toHaveLength(MAX_VISIBLE_TOASTS);
   });
 

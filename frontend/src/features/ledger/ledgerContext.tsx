@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useRef } from "react";
+import { createContext, startTransition, useContext, useDeferredValue, useEffect, useMemo, useState } from "react";
 import type { Context, ReactNode } from "react";
 import type { LedgerActions } from "@/features/ledger/actions/types";
 import type { Invitation, Plan } from "@/features/ledger/types";
@@ -39,10 +39,26 @@ export function useLedger() {
   return useMemo(() => ({ ...planValue, invitations, ...actions }), [actions, invitations, planValue]);
 }
 
-/** While `hold` is on, everything inside keeps the plan it last drew and does no work; it catches up when shown. */
+/** How long a hidden tab waits after a change, so catching up never competes with a tap or a save. */
+const CATCH_UP_MS = 800;
+
+/**
+ * While `hold` is on, everything inside keeps the plan it last drew and catches up in a quiet moment. Shown again, it
+ * appears at once as it was, and anything it still missed is drawn right after, without blocking.
+ */
 export function HoldLedgerPlan({ hold, children }: { hold: boolean; children: ReactNode }) {
   const current = useLedgerPlan();
-  const held = useRef(current);
-  if (!hold) held.current = current;
-  return <LedgerPlanContext.Provider value={held.current}>{children}</LedgerPlanContext.Provider>;
+  const [held, setHeld] = useState(current);
+  const firstPlan = held.connection === "loading";
+  useEffect(() => {
+    if (!hold) {
+      setHeld(current);
+      return;
+    }
+    // The first plan goes straight in, so a tab is not prepared as "loading" and then drawn a second time.
+    const timer = setTimeout(() => startTransition(() => setHeld(current)), firstPlan ? 0 : CATCH_UP_MS);
+    return () => clearTimeout(timer);
+  }, [current, firstPlan, hold]);
+  const shown = useDeferredValue(hold ? held : current);
+  return <LedgerPlanContext.Provider value={shown}>{children}</LedgerPlanContext.Provider>;
 }

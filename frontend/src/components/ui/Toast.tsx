@@ -5,13 +5,10 @@ import * as Haptics from "expo-haptics";
 import { useColorScheme } from "nativewind";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
-  Extrapolation,
+  Easing,
   FadeIn,
   FadeOut,
-  interpolate,
   LinearTransition,
-  SlideInRight,
-  SlideOutRight,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -22,6 +19,7 @@ import { scheduleOnRN } from "react-native-worklets";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { enqueueToast, toastDuration, type ToastOptions, type ToastRecord, type ToastTone } from "@/components/ui/toast-queue";
+import { palettes, type Palette, type Scheme } from "@/theme/palettes";
 import { colors } from "@/theme/tokens";
 
 export type { ToastOptions, ToastTone } from "@/components/ui/toast-queue";
@@ -41,13 +39,20 @@ type ToastApi = {
   setObscured: (state: { locked: boolean; covered: boolean }) => void;
 };
 
-const SWIPE_DISMISS_DISTANCE = 72;
+const SWIPE_DISMISS_DISTANCE = 28;
+/** Far enough above the screen's top edge to hide a tall notification and its shadow. */
+const OFF_SCREEN = -280;
 
-const tones: Record<ToastTone, { color: string; icon: IconName; haptic?: Haptics.NotificationFeedbackType }> = {
-  success: { color: colors.mintBright, icon: "check-circle", haptic: Haptics.NotificationFeedbackType.Success },
-  error: { color: colors.coralBright, icon: "alert-circle", haptic: Haptics.NotificationFeedbackType.Error },
-  warning: { color: colors.goldBright, icon: "warning", haptic: Haptics.NotificationFeedbackType.Warning },
-  info: { color: colors.lavender, icon: "info" },
+// Drops in quickly and settles softly, without a bounce; leaves faster.
+const DROP_IN = { duration: 480, easing: Easing.bezier(0.16, 1, 0.3, 1) };
+const LIFT_OUT = { duration: 240, easing: Easing.bezier(0.5, 0, 0.9, 0.4) };
+const MAKE_ROOM = LinearTransition.duration(320);
+
+const tones: Record<ToastTone, { color: "mint" | "coral" | "gold" | "violet"; icon: IconName; haptic?: Haptics.NotificationFeedbackType }> = {
+  success: { color: "mint", icon: "check", haptic: Haptics.NotificationFeedbackType.Success },
+  error: { color: "coral", icon: "alert-circle", haptic: Haptics.NotificationFeedbackType.Error },
+  warning: { color: "gold", icon: "warning", haptic: Haptics.NotificationFeedbackType.Warning },
+  info: { color: "violet", icon: "info" },
 };
 
 const ToastContext = createContext<ToastApi | null>(null);
@@ -113,28 +118,48 @@ export function useToast() {
 function ToastViewport({ toasts, onDismiss }: { toasts: ToastRecord[]; onDismiss: (id: number) => void }) {
   const insets = useSafeAreaInsets();
   // The viewport sits above the ThemeProvider, so it reads the scheme NativeWind is painting (the app's appearance).
-  const onDarkScreen = useColorScheme().colorScheme === "dark";
+  const scheme: Scheme = useColorScheme().colorScheme === "dark" ? "dark" : "light";
   return createElement(
     View,
     {
       pointerEvents: "box-none",
-      style: [styles.viewport, { top: insets.top + 8, left: Math.max(insets.left, 12), right: Math.max(insets.right, 12) }],
+      style: [STYLES[scheme].viewport, { top: insets.top + 8, left: Math.max(insets.left, 12), right: Math.max(insets.right, 12) }],
     },
-    toasts.map((toast) => <ToastCard key={toast.id} toast={toast} onDismiss={onDismiss} onDarkScreen={onDarkScreen} />),
+    toasts.map((toast) => <ToastCard key={toast.id} toast={toast} onDismiss={onDismiss} scheme={scheme} />),
   );
 }
 
-function ToastCard({ toast, onDismiss, onDarkScreen }: { toast: ToastRecord; onDismiss: (id: number) => void; onDarkScreen: boolean }) {
+function ToastCard({ toast, onDismiss, scheme }: { toast: ToastRecord; onDismiss: (id: number) => void; scheme: Scheme }) {
   const reduceMotion = useReducedMotion();
   const tone = tones[toast.tone];
-  const offset = useSharedValue(0);
+  const c = palettes[scheme];
+  const styles = STYLES[scheme];
+  // One value moves the card in, with the finger, and out.
+  const offset = useSharedValue(reduceMotion ? 0 : OFF_SCREEN);
   const dismissing = useSharedValue(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const remaining = useRef(toastDuration(toast));
   const startedAt = useRef(0);
   const mounted = useRef(true);
 
-  const close = useCallback(() => onDismiss(toast.id), [onDismiss, toast.id]);
+  const remove = useCallback(() => onDismiss(toast.id), [onDismiss, toast.id]);
+
+  const close = useCallback(() => {
+    if (reduceMotion) {
+      remove();
+      return;
+    }
+    dismissing.value = true;
+    offset.value = withTiming(OFF_SCREEN, LIFT_OUT, (finished) => {
+      if (finished) scheduleOnRN(remove);
+      // A touch caught the card on its way out; hand control back to that gesture.
+      else dismissing.value = false;
+    });
+  }, [dismissing, offset, reduceMotion, remove]);
+
+  useEffect(() => {
+    if (!reduceMotion) offset.value = withTiming(0, DROP_IN);
+  }, [offset, reduceMotion]);
 
   const resume = useCallback(() => {
     // A tap can dismiss the toast before the gesture's finalize callback reaches the JS thread.
@@ -162,42 +187,35 @@ function ToastCard({ toast, onDismiss, onDarkScreen }: { toast: ToastRecord; onD
   }, [resume]);
 
   const swipe = Gesture.Pan()
-    .activeOffsetX([-10, 10])
-    .failOffsetY([-16, 16])
+    .activeOffsetY([-6, 6])
+    .failOffsetX([-20, 20])
     .onBegin(() => {
       scheduleOnRN(pause);
     })
     .onUpdate((event) => {
-      // Follow the finger to the right; resist dragging toward the screen centre.
-      offset.value = event.translationX > 0 ? event.translationX : event.translationX * 0.18;
+      // Follow the finger up; resist being pulled down.
+      offset.value = event.translationY < 0 ? event.translationY : event.translationY * 0.18;
     })
     .onEnd((event) => {
-      if (event.translationX > SWIPE_DISMISS_DISTANCE || event.velocityX > 650) {
+      if (event.translationY < -SWIPE_DISMISS_DISTANCE || event.velocityY < -500) {
         dismissing.value = true;
-        offset.value = withTiming(440, { duration: 170 }, (finished) => {
-          if (finished) {
-            scheduleOnRN(close);
-            return;
-          }
-          // A second touch caught the toast mid-exit; hand control back to that gesture.
-          dismissing.value = false;
-        });
+        scheduleOnRN(close);
         return;
       }
-      offset.value = withSpring(0, { damping: 18, stiffness: 260 });
+      offset.value = withSpring(0, { damping: 24, stiffness: 260 });
     })
     .onFinalize(() => {
       if (!dismissing.value) scheduleOnRN(resume);
     });
 
   const dragStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(offset.value, [0, 260], [1, 0.15], Extrapolation.CLAMP),
-    transform: [{ translateX: offset.value }],
+    transform: [{ translateY: offset.value }],
   }));
 
-  const entering = reduceMotion ? FadeIn.duration(140) : SlideInRight.springify().damping(19).stiffness(200).mass(0.9);
-  const exiting = reduceMotion ? FadeOut.duration(120) : SlideOutRight.duration(220);
-  const layout = reduceMotion ? undefined : LinearTransition.springify().damping(22).stiffness(220);
+  const entering = reduceMotion ? FadeIn.duration(140) : undefined;
+  // Also covers a card pushed out by newer ones; one that left upwards is already out of sight.
+  const exiting = FadeOut.duration(120);
+  const layout = reduceMotion ? undefined : MAKE_ROOM;
 
   return createElement(
     Animated.View,
@@ -214,9 +232,9 @@ function ToastCard({ toast, onDismiss, onDarkScreen }: { toast: ToastRecord; onD
             accessibilityLiveRegion: "polite",
             accessibilityLabel: toast.message ? `${toast.title}. ${toast.message}` : toast.title,
             accessibilityHint: "Double tap to dismiss",
-            style: onDarkScreen ? [styles.card, styles.cardOnDark] : styles.card,
+            style: styles.card,
           },
-          createElement(View, { style: [styles.iconFrame, { backgroundColor: `${tone.color}24` }] }, <Icon name={tone.icon} size={18} color={tone.color} />),
+          createElement(View, { style: [styles.iconFrame, { backgroundColor: c[tone.color] }] }, <Icon name={tone.icon} size={24} color={onFill(tone.color, scheme)} />),
           createElement(
             View,
             { style: styles.copy },
@@ -235,104 +253,103 @@ function ToastCard({ toast, onDismiss, onDarkScreen }: { toast: ToastRecord; onD
                   style: ({ pressed }: { pressed: boolean }) => [styles.action, pressed && styles.actionPressed],
                 },
                 createElement(NativeText, { style: styles.actionLabel }, toast.action.label),
-                <Icon name="arrow-right" size={13} color={colors.lavender} />,
+                <Icon name="arrow-right" size={16} color={accent(c, scheme)} />,
               )
               : null,
           ),
-          createElement(View, { style: styles.close, importantForAccessibility: "no" }, <Icon name="close" size={15} color="rgba(255,255,255,0.4)" />),
         ),
       )}
     </GestureDetector>,
   );
 }
 
-const styles = StyleSheet.create({
+/** White on the deep fills; night on the dark theme's bright ones. */
+function onFill(tone: "mint" | "coral" | "gold" | "violet", scheme: Scheme) {
+  return scheme === "dark" && tone !== "violet" ? colors.night : colors.white;
+}
+
+/** Violet text is too dim on the dark theme's card. */
+function accent(c: Palette, scheme: Scheme) {
+  return scheme === "dark" ? c.lavender : c.violet;
+}
+
+const createStyles = (c: Palette, scheme: Scheme) => StyleSheet.create({
   viewport: {
     position: "absolute",
     // Highest layer on both platforms (Android orders siblings by elevation): above the lock screen and splash.
     zIndex: 1000,
     elevation: 100,
-    alignItems: "flex-end",
+    alignItems: "center",
     gap: 8,
   },
   slot: {
     width: "100%",
-    maxWidth: 400,
+    maxWidth: 440,
   },
   dragLayer: {
     width: "100%",
   },
   card: {
+    minHeight: 76,
     flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 12,
-    borderRadius: 20,
+    alignItems: "center",
+    gap: 14,
+    borderRadius: 26,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
-    backgroundColor: "rgba(22,13,46,0.97)",
-    paddingLeft: 12,
-    paddingRight: 10,
-    paddingVertical: 12,
+    // Shadows vanish on dark screens, so the edge has to lift the card there.
+    borderColor: scheme === "dark" ? "rgba(181,165,255,0.3)" : c.line,
+    backgroundColor: scheme === "dark" ? c.surface : c.raised,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
     shadowColor: colors.night,
-    shadowOffset: { width: 0, height: 14 },
-    shadowOpacity: 0.34,
-    shadowRadius: 26,
-    elevation: 18,
-  },
-  // Toasts are always dark. On the dark theme's night canvas the plum card would sink in (1.03:1), so it lifts to the
-  // dark palette's plum and takes a lavender hairline, like the other dark shells where they meet the canvas.
-  cardOnDark: {
-    borderColor: "rgba(181,165,255,0.22)",
-    backgroundColor: "rgba(37,24,82,0.97)",
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: scheme === "dark" ? 0.5 : 0.2,
+    shadowRadius: 28,
+    elevation: 14,
   },
   iconFrame: {
-    width: 34,
-    height: 34,
+    width: 44,
+    height: 44,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 12,
+    borderRadius: 13,
   },
   copy: {
     minWidth: 0,
     flex: 1,
-    paddingTop: 1,
   },
   title: {
-    color: colors.white,
+    color: c.ink,
     fontFamily: "Manrope_700Bold",
-    fontSize: 14,
-    lineHeight: 19,
+    fontSize: 17,
+    lineHeight: 23,
   },
   message: {
     marginTop: 2,
-    color: "rgba(240,236,255,0.68)",
+    color: c.inkSoft,
     fontFamily: "Manrope_500Medium",
-    fontSize: 12.5,
-    lineHeight: 17,
+    fontSize: 15.5,
+    lineHeight: 21,
   },
   action: {
-    marginTop: 9,
+    marginTop: 10,
     alignSelf: "flex-start",
-    minHeight: 30,
+    minHeight: 38,
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
-    borderRadius: 10,
-    backgroundColor: "rgba(181,165,255,0.14)",
-    paddingHorizontal: 11,
+    gap: 6,
+    borderRadius: 13,
+    backgroundColor: c.violetSoft,
+    paddingHorizontal: 14,
   },
   actionPressed: {
     opacity: 0.7,
   },
   actionLabel: {
-    color: colors.lavender,
+    color: accent(c, scheme),
     fontFamily: "Manrope_700Bold",
-    fontSize: 12.5,
-  },
-  close: {
-    width: 22,
-    height: 22,
-    alignItems: "center",
-    justifyContent: "center",
+    fontSize: 15,
   },
 });
+
+const STYLES = { light: createStyles(palettes.light, "light"), dark: createStyles(palettes.dark, "dark") };

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Plan } from "@/features/ledger/types";
 import { demoPlan } from "./demo-data";
-import { getPlanState, isNewAccount } from "./planState";
+import { getPlanState, isNewAccount, reviewsWaiting } from "./planState";
 
 const placeholder: Plan = {
   user: { id: "loading", name: "Friend", email: "" },
@@ -78,5 +78,13 @@ describe("isNewAccount", () => {
   it("defaults now to the current time", () => {
     expect(isNewAccount({ ...brandNew, user: { ...brandNew.user, createdAt: new Date().toISOString() } })).toBe(true);
     expect(isNewAccount({ ...brandNew, user: { ...brandNew.user, createdAt: "2020-01-01T00:00:00.000Z" } })).toBe(false);
+  });
+});
+
+describe("reviewsWaiting", () => {
+  it("counts payments to confirm and sent ones that can be closed, not ones still in their review window", () => {
+    const claim = demoPlan.reviews[0]!;
+    expect(reviewsWaiting({ reviews: [], claims: [] })).toBe(0);
+    expect(reviewsWaiting({ reviews: [claim], claims: [{ ...claim, canSelfSettle: true }, { ...claim, canSelfSettle: false }] })).toBe(2);
   });
 });
