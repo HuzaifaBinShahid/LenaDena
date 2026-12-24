@@ -13,7 +13,7 @@ import { makeStyles, useTheme } from "@/theme/ThemeProvider";
 
 export type SettleMode = "full" | "partial";
 
-type SettleEntryModalProps = {
+export type SettleEntryModalProps = {
   visible: boolean;
   /** The entry being settled, e.g. "Coffee money". */
   title: string;
