@@ -11,7 +11,7 @@ export type ToastOptions = {
 
 export type ToastRecord = ToastOptions & { id: number; tone: ToastTone };
 
-export const MAX_VISIBLE_TOASTS = 3;
+export const MAX_VISIBLE_TOASTS = 2;
 
 const baseDurations: Record<ToastTone, number> = {
   success: 3200,
