@@ -22,7 +22,7 @@ describe("GET /v1/me/export", () => {
     const response = await get(app, "/v1/me/export");
     expect(response.statusCode).toBe(200);
     expect(response.headers["content-type"]).toBe("application/json; charset=utf-8");
-    expect(response.headers["content-disposition"]).toMatch(/^attachment; filename="lenadena-export-\d{4}-\d{2}-\d{2}\.json"$/);
+    expect(response.headers["content-disposition"]).toMatch(/^attachment; filename="fairvault-export-\d{4}-\d{2}-\d{2}\.json"$/);
     expect(response.headers["cache-control"]).toBe("no-store");
     // A file, not a JSON-quoted string.
     expect(response.body.startsWith("{")).toBe(true);
@@ -45,7 +45,7 @@ describe("GET /v1/me/export", () => {
     const response = await get(app, "/v1/me/export?format=csv");
     expect(response.statusCode).toBe(200);
     expect(response.headers["content-type"]).toBe("text/csv; charset=utf-8");
-    expect(response.headers["content-disposition"]).toMatch(/filename="lenadena-export-\d{4}-\d{2}-\d{2}\.csv"/);
+    expect(response.headers["content-disposition"]).toMatch(/filename="fairvault-export-\d{4}-\d{2}-\d{2}\.csv"/);
     expect(response.body.startsWith("﻿Type,Date,Title,")).toBe(true);
     expect(response.body).toContain("Individual balance");
     expect(response.body).toContain("Coffee money");

@@ -1,4 +1,4 @@
-// Maps a stored group accent hex onto one of five fixed LenaDena skins. The raw accent is never rendered (§1.7).
+// Maps a stored group accent hex onto one of five fixed Fairvault skins. The raw accent is never rendered (§1.7).
 // No react-native imports: Vitest runs this file, so runtime imports stay relative (D21).
 import { darkPalette, type Scheme } from "../../theme/palettes";
 import { colors } from "../../theme/tokens";

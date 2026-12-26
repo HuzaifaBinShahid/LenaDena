@@ -95,7 +95,7 @@ export default function PersonFormScreen() {
               variant="inset"
               icon="alert-circle"
               title="Couldn't load this person"
-              detail="Their details show up once LenaDena reconnects."
+              detail="Their details show up once Fairvault reconnects."
               action={{ label: "Try again", onPress: () => void refresh() }}
             />
           </LedgerList>
@@ -298,7 +298,7 @@ export default function PersonFormScreen() {
             accessibilityLabel="Email, optional"
           />
         </Field>
-        <InviteCard title={`Invite ${trimmedName ? first : "them"} to LenaDena`}>
+        <InviteCard title={`Invite ${trimmedName ? first : "them"} to Fairvault`}>
           {canEmailInvite ? (
             <InviteRow
               key="email"

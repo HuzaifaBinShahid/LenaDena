@@ -1,16 +1,16 @@
-# LenaDena Project Memory
+# Fairvault Project Memory
 
 Last updated: 2026-09-14
 
 ## Product contract
 
-- LenaDena tracks open balances and records verified settlement history; it does not process or hold funds.
+- Fairvault tracks open balances and records verified settlement history; it does not process or hold funds.
 - A user may record a private individual expense or loan without creating a group. Every entry names the person owed or owing, starts open, and can later be marked settled without losing its history.
 - An expense requires an event name, event date, amount, payer, participants, and split method.
 - Event dates are stored as ISO calendar dates and displayed in explicit day–full month–year order.
 - Split methods are equal, exact value, and percentage.
 - A payment claim changes a balance after the intended recipient confirms receipt or after an eligible, explicitly labeled payer fallback.
-- The payer may settle immediately when the recipient has never opened LenaDena. An active recipient receives a 72-hour review window before payer fallback unlocks.
+- The payer may settle immediately when the recipient has never opened Fairvault. An active recipient receives a 72-hour review window before payer fallback unlocks.
 - Payer fallback records `claimant_fallback`, the confirming user ID, an audit event, and a recipient notification; UI and email must never imply that the recipient confirmed it.
 - Proof is optional, private to the two settlement participants, and must not appear in group activity or email.
 - Every verified member has a private My plan and may create multiple groups.
@@ -22,7 +22,7 @@ Last updated: 2026-09-14
 
 ## Repository contract
 
-- The product brand is `LenaDena`; the Expo slug and deep-link scheme are `lenadena`, the mobile application identifiers are `com.lenadena.app`, and the canonical mark is the violet `LD` monogram with a mint exchange dot.
+- The product brand is `Fairvault`; the Expo slug and deep-link scheme are `lenadena`, the mobile application identifiers are `com.lenadena.app`, and the canonical mark is a navy F with a torn receipt edge on light blue (owner, 2026-12-26).
 - `frontend/` is the Expo React Native client.
 - `backend/` is the Fastify API.
 - `supabase/` contains database migrations.
@@ -40,7 +40,7 @@ Last updated: 2026-09-14
 - `Badge` and status pills are neutral outlines with a small semantic dot; color never fills the pill.
 - All visible copy uses the shared `Text` primitive and locally bundled Manrope weights; text inputs use the same family.
 - Feature screens compose primitives and must not copy their interaction or visual states.
-- Touch feedback uses short opacity and scale transitions. The splash uses a finite transform-and-opacity sequence; looping loaders, video splashes, and large runtime blur effects are excluded.
+- Touch feedback uses short opacity and scale transitions. The splash plays one short pre-rendered 3D scene (owner, 2026-12-26: Fairvault receipt printer) and starts only after the phone's own still splash is gone; looping loaders and large runtime blur effects are excluded.
 - `Touch` renders its `Pressable` through raw React Native creation, Reanimated styles stay on the outer animated view, and optional NativeWind classes render on a non-interactive inner view.
 - `Input` renders its `Animated.View` and `TextInput` through raw React Native creation; focus styling runs through a Reanimated shared value and never triggers a React rerender.
 - Appearance is Light, Dark, or System (default System). Dark is a full deep night-purple theme (canvas < raised < surface by lightness, hairline borders instead of shadows, brand violet shells kept); the older Dusk/Cloud/Midnight choices map to Light/Light/Dark. The sign-in and lock screens stay always-dark in both.
@@ -80,7 +80,7 @@ Last updated: 2026-09-14
 - Payment notifications and the first-sign-in prompt (2026-11-18, migration `202611180017`): the four steps of a payment (the payer says they paid, the recipient confirms or flags it, the payer settles it after the review window) notify the other person, best effort, and never change what the payment request answers. Once per step (`push_events`), only for a step that just happened and was the caller's, and at most five claims an hour from one payer to the same person. A notification names the other person (first name), the group and the amount, like a reminder, and the policy page and the Settings card say so. The home screen offers "Get reminders from friends?" once per account per phone; nothing is switched on without a tap.
 - Monitoring (2026-11-18): one log line per request with the route pattern (never the address), the time and the time spent on other services; slow requests and failed calls to other services are warnings. `GET /health` is liveness; `GET /health/ready` is readiness (database, Supabase Auth, migrations, push), 503 only when the database or Auth is down, coarse words only, cached 10 seconds. The logs must never carry ids, tokens, emails or query strings.
 - The API serves two public, script-free pages the stores require: `/privacy` and `/delete-account` (`backend/src/pages/`). Their text must stay true to what the app does (no automatic purge of old records and no self-serve data export exist, so they do not promise any); when behaviour changes, change the text and `POLICY_UPDATED` together. Deletion requests by email are carried out with the `delete-account` admin command.
-- LenaDena emails a person only when the owner asks (Send on their page) or has switched on a weekly or monthly reminder for them (off by default). Saving an entry and adding an address send nothing, and no prompt asks. Automatic group-debt reminders are off unless `ENABLE_GROUP_DEBT_REMINDERS=true`. The worker pass can run hosted on the API (`POST /internal/notifications/run`, shared secret, small batches) instead of a long-lived process.
+- Fairvault emails a person only when the owner asks (Send on their page) or has switched on a weekly or monthly reminder for them (off by default). Saving an entry and adding an address send nothing, and no prompt asks. Automatic group-debt reminders are off unless `ENABLE_GROUP_DEBT_REMINDERS=true`. The worker pass can run hosted on the API (`POST /internal/notifications/run`, shared secret, small batches) instead of a long-lived process.
 
 ## Runtime modes
 
@@ -94,13 +94,13 @@ Last updated: 2026-09-14
 
 ## Current delivery state
 
-- The LenaDena rebrand is applied to app metadata, installed icons, splash and in-app wordmarks, API and notification copy, share and invite copy, package scopes, deep links, database invite functions, generated bundles, and documentation.
-- Migration `202609130003_rebrand_lenadena.sql` updates deployed invite functions and any pending outbox invite links to the LenaDena scheme.
+- The app is called Fairvault (owner, 2026-12-26; LenaDena before). The name is applied to app metadata, icons, splash, wordmarks, API, email and share copy. Package names, the deep-link scheme, the app ID and stored-setting keys keep `lenadena` so installed apps and links keep working.
+- Migration `202609130003_rebrand_lenadena.sql` updates deployed invite functions and any pending outbox invite links to the Fairvault scheme.
 - Foundation workspace and configuration are present.
 - Mobile navigation, design system, core screens, store, API client, share handler, speech adapter, and OCR adapter are implemented.
 - Fastify health, plan, profile, group, invite, upload, group expense, individual obligation create/settle, payment claim, recipient review, and payer-fallback routes are implemented.
 - Supabase schema, storage buckets, transactional RPCs, notification outbox, and RLS policies are implemented.
-- The hosted LenaDena Supabase project is provisioned in Singapore, every migration through `202611170013` is applied (checked against the catalog on 2026-11-17; `202611170014` to `202611170016` are written, not applied), and `lenadena://` authentication redirects are configured. Local ignored environment files point the frontend and backend to it.
+- The hosted Fairvault Supabase project is provisioned in Singapore, every migration through `202611170013` is applied (checked against the catalog on 2026-11-17; `202611170014` to `202611170016` are written, not applied), and `lenadena://` authentication redirects are configured. Local ignored environment files point the frontend and backend to it.
 - The API runs on Vercel (`lena-dena-backend.vercel.app`, deployed from `main`); a Render blueprint exists but is unused (card verification was declined).
 - SMTP worker, tone templates, reminder throttling, retry scheduling, and quiet-mode suppression are implemented.
 - The app-wide toast system, biometric app lock with Settings controls and the Figma-based space redesign of the auth and lock screens were added on 2026-09-14. On 2026-11-13 the email-only sign-in was replaced by password accounts with email confirmation, forgot/reset/change password and Face ID / fingerprint sign-in; the auth screen keeps its design and gains a password field, "Forgot password?" and "Check your email" views.

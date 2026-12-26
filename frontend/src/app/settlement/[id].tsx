@@ -129,7 +129,7 @@ export default function SettlementReviewScreen() {
                 <Text className="font-bold text-ink">{payment.canSelfSettle ? "Fallback settlement is available" : "Recipient review is still open"}</Text>
                 <Text className="mt-2 text-sm leading-5 text-slate">
                   {!payment.recipientHasOpenedApp
-                    ? `${payment.recipient.name} has not opened LenaDena, so you can close this now.`
+                    ? `${payment.recipient.name} has not opened Fairvault, so you can close this now.`
                     : payment.canSelfSettle
                       ? "The 72-hour review window has ended. You can close this without waiting longer."
                       : `${payment.recipient.name} can confirm this until ${payment.selfSettleAvailableAt ? formatDateTime(payment.selfSettleAvailableAt) : "the review window ends"}.`}
@@ -153,7 +153,7 @@ export default function SettlementReviewScreen() {
       <ConfirmModal
         visible={settleConfirmationVisible}
         title="Mark this payment as settled?"
-        detail={`${payment.recipient.name} will be notified. LenaDena will record this as a payer fallback, not a recipient confirmation.`}
+        detail={`${payment.recipient.name} will be notified. Fairvault will record this as a payer fallback, not a recipient confirmation.`}
         confirmLabel="Mark settled"
         cancelLabel="Keep waiting"
         loading={saving === "settle"}

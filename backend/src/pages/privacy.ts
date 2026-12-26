@@ -8,15 +8,15 @@ import { emailLink, escapeHtml, POLICY_UPDATED, renderPage, type PageContact } f
  */
 export function privacyPage(contact: PageContact): string {
   const operator = escapeHtml(contact.operator);
-  const write = emailLink(contact, "LenaDena privacy question", "the contact address for this app (it is not published on this page yet)");
+  const write = emailLink(contact, "Fairvault privacy question", "the contact address for this app (it is not published on this page yet)");
   return renderPage({
     title: "Privacy policy",
-    description: "What LenaDena keeps about you, who can see it, how long it is kept, and the choices you have.",
+    description: "What Fairvault keeps about you, who can see it, how long it is kept, and the choices you have.",
     path: "/privacy",
     body: `
 <h1>Privacy policy</h1>
 <p class="meta">Last updated ${POLICY_UPDATED}</p>
-<p>LenaDena ("lena-dena", give and take) helps friends keep track of open balances: what you owe, what is owed to you and what has been settled. It never moves money. This page explains what the app keeps about you, who can see it and what you can do about it. LenaDena is run by ${operator}.</p>
+<p>Fairvault (earlier called LenaDena) helps friends keep track of open balances: what you owe, what is owed to you and what has been settled. It never moves money. This page explains what the app keeps about you, who can see it and what you can do about it. Fairvault is run by ${operator}.</p>
 
 <div class="card">
 <h2>The short version</h2>
@@ -24,7 +24,7 @@ export function privacyPage(contact: PageContact): string {
 <li>We keep what you put into the app so that it can work: your account, your groups and your records.</li>
 <li>We show no ads, we do not sell or rent your information, and the app has no analytics or tracking software in it.</li>
 <li>People in a group can see what is added to that group. Your individual entries and your saved people are private to you.</li>
-<li>LenaDena only emails a friend when you tap Send, or when you switch on reminders for that person.</li>
+<li>Fairvault only emails a friend when you tap Send, or when you switch on reminders for that person.</li>
 <li>Notifications on your phone (a friend's reminder, an update about a payment, an invitation to a group) are off until you switch them on. The app asks once, and you can change your mind in Settings.</li>
 <li>You can delete your account from inside the app at any time.</li>
 </ul>
@@ -55,7 +55,7 @@ export function privacyPage(contact: PageContact): string {
 <ul>
 <li>Balances you track on your own: the title, amount, date, the person's name, a note and an optional receipt photo.</li>
 <li>People you save: a name, and optionally an email address and a photo, and the email settings you choose for them.</li>
-<li>These are private to you. Other LenaDena users cannot see them.</li>
+<li>These are private to you. Other Fairvault users cannot see them.</li>
 </ul>
 
 <h3>Notifications (only if you switch them on)</h3>
@@ -100,7 +100,7 @@ export function privacyPage(contact: PageContact): string {
 <li><strong>Other people in your groups</strong> see what you add to a shared group, including your name and photo.</li>
 <li><strong>People you email</strong> receive what you send them.</li>
 <li><strong>The person you remind, invite or pay</strong> gets a notification on their phone, if they switched notifications on. It names you (first name), the group and, for a reminder or a payment, the amount. The same goes for the person who reviews your payment: you are told when they confirm it or say it needs attention.</li>
-<li><strong>Our service providers</strong> handle information only to run LenaDena for us: Supabase (sign-in, database and private file storage), Vercel (runs our server), Brevo (delivers emails) and, only if you switch notifications on, Google Firebase Cloud Messaging (delivers notifications to phones: it receives your phone's device token and the text of each notification).</li>
+<li><strong>Our service providers</strong> handle information only to run Fairvault for us: Supabase (sign-in, database and private file storage), Vercel (runs our server), Brevo (delivers emails) and, only if you switch notifications on, Google Firebase Cloud Messaging (delivers notifications to phones: it receives your phone's device token and the text of each notification).</li>
 <li><strong>An assistant you connect</strong>, such as Claude, only if you sign in and approve it yourself. It can read who owes whom and how much, the names of people you saved, and your groups with their members' names and your latest entries. It cannot change anything. What it reads is then handled under that assistant's own privacy policy.</li>
 <li><strong>No one else.</strong> We do not sell or rent your information and we do not give it to advertisers. We would share it only if the law required us to.</li>
 </ul>
@@ -124,7 +124,7 @@ export function privacyPage(contact: PageContact): string {
 </ul>
 
 <h2 id="not-a-user">7. If someone added your email address</h2>
-<p>A LenaDena user may save your name and email address in their private list, for example to send you a statement of what is owed. We keep it only for that person and use it only to send the emails they ask for. We do not create an account for you.</p>
+<p>A Fairvault user may save your name and email address in their private list, for example to send you a statement of what is owed. We keep it only for that person and use it only to send the emails they ask for. We do not create an account for you.</p>
 <p>To stop the emails, ask the person who sends them, or write to ${write} and we will stop emails to your address.</p>
 
 <h2 id="security">8. Security</h2>
@@ -137,7 +137,7 @@ export function privacyPage(contact: PageContact): string {
 </ul>
 
 <h2 id="children">9. Children</h2>
-<p>LenaDena is not meant for children under 13, or under the age at which your country lets you agree to a service like this yourself, if that age is higher. If you think a child has given us information, write to us and we will delete it.</p>
+<p>Fairvault is not meant for children under 13, or under the age at which your country lets you agree to a service like this yourself, if that age is higher. If you think a child has given us information, write to us and we will delete it.</p>
 
 <h2 id="changes">10. Changes to this page</h2>
 <p>We will update this page when the app changes. The date at the top shows the latest update. If a change matters to you, for example a new kind of information, we will tell you in the app or by email.</p>

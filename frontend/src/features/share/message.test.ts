@@ -35,7 +35,7 @@ describe("share dates", () => {
 describe("entry message", () => {
   it("says who owes whom, formatted for WhatsApp", () => {
     expect(buildEntryShareMessage({ entry: entry() })).toBe(
-      ["💸 *Coffee money*", "_13 Sep 2026 · Expense_", "", "> *I owe you Rs 1,850*", "", "_Sent via LenaDena_"].join("\n"),
+      ["💸 *Coffee money*", "_13 Sep 2026 · Expense_", "", "> *I owe you Rs 1,850*", "", "_Sent via Fairvault_"].join("\n"),
     );
   });
 
@@ -88,7 +88,7 @@ describe("statement message", () => {
         "- Camera rental · you owe *Rs 4,500*",
         "- Coffee money · I owe *Rs 1,350*",
         "",
-        "_1 settled · Sent via LenaDena_",
+        "_1 settled · Sent via Fairvault_",
       ].join("\n"),
     );
   });
@@ -123,7 +123,7 @@ describe("statement message", () => {
     const old = Array.from({ length: 12 }, (_, index) => entry({ id: `s${index}`, title: `Done ${index}`, status: "settled", settledAmountMinor: 1000, amountMinor: 1000 }));
     const message = buildStatementShareMessage({ person: ali, entries: [...many, ...old], now: NOW });
     expect(message).toContain("…and 10 more open entries");
-    expect(message).toContain("_12 settled · Sent via LenaDena_");
+    expect(message).toContain("_12 settled · Sent via Fairvault_");
   });
 
   it("titles the share sheet", () => {

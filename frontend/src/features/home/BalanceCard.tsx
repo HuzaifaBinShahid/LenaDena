@@ -66,7 +66,7 @@ function captionFor(page: BalancePage) {
     case "loading":
       return "Loading your balances";
     case "offline":
-      return "Can't reach LenaDena right now";
+      return "Can't reach Fairvault right now";
     case "empty":
       return `No balances yet · ${page.currency}`;
     default:
@@ -80,7 +80,7 @@ function captionFor(page: BalancePage) {
 
 function pageLabel(page: BalancePage, index: number, count: number) {
   if (page.mode === "loading") return "Loading your balances.";
-  if (page.mode === "offline") return "Can't reach LenaDena right now.";
+  if (page.mode === "offline") return "Can't reach Fairvault right now.";
   const position = count > 1 ? `${page.currency} balance, ${index + 1} of ${count}.` : `${page.currency} balance.`;
   if (page.mode === "empty") return `${position} No balances yet. Tap Add entry to log what you owe or what's owed to you.`;
   const net = formatMoney(Math.abs(page.netMinor), page.currency);

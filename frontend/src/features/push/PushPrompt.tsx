@@ -60,9 +60,9 @@ export function PushPrompt({ enabled }: { enabled: boolean }) {
       if (result.ok) {
         toast.success("Reminders are on", "You'll get a notification when a friend reminds you, pays you, or invites you to a group.");
       } else if (result.reason === "denied") {
-        toast.warning("Notifications are blocked", "Allow notifications for LenaDena in your phone's settings, then switch reminders on in Settings.");
+        toast.warning("Notifications are blocked", "Allow notifications for Fairvault in your phone's settings, then switch reminders on in Settings.");
       } else if (result.reason === "server") {
-        toast.info("Not switched on yet", "Notifications aren't switched on for LenaDena's server yet. Try again after the next update.");
+        toast.info("Not switched on yet", "Notifications aren't switched on for Fairvault's server yet. Try again after the next update.");
       } else {
         // A network or phone hiccup: keep the sheet so a second tap can try again.
         toast.error("Couldn't turn reminders on", errorMessage(result.error, "This phone couldn't get a notification token. Check your connection and try again."));

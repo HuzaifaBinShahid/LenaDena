@@ -48,7 +48,7 @@ export function exportTooLarge() {
 }
 
 export function exportFileName(format: ExportFormat, now: Date): string {
-  return `lenadena-export-${now.toISOString().slice(0, 10)}.${format}`;
+  return `fairvault-export-${now.toISOString().slice(0, 10)}.${format}`;
 }
 
 export function exportContentType(format: ExportFormat): string {

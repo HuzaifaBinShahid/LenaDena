@@ -9,7 +9,7 @@ const config: NotificationConfig = {
   smtpHost: "smtp.example.com",
   smtpPort: 587,
   smtpSecure: false,
-  smtpFrom: "LenaDena <hello@example.com>",
+  smtpFrom: "Fairvault <hello@example.com>",
   intervalMs: 30000,
   production: false,
   // A hosted logo, so the runner does not look for the bundled PNG.
@@ -79,7 +79,7 @@ describe("notification runner", () => {
     const { runner, sent, calls } = setup([row()]);
     await expect(runner.runBatch({ limit: 3 })).resolves.toEqual({ claimed: 1, sent: 1, failed: 0, skipped: 0 });
     expect(sent).toHaveLength(1);
-    expect(sent[0]).toMatchObject({ from: "LenaDena <hello@example.com>", to: "sara@example.com" });
+    expect(sent[0]).toMatchObject({ from: "Fairvault <hello@example.com>", to: "sara@example.com" });
     expect(calls.find((call) => call.name === "app_claim_notifications")?.args).toMatchObject({ p_limit: 3 });
     const finished = calls.find((call) => call.name === "app_finish_notification");
     expect(finished?.args).toMatchObject({ p_id: "11111111-1111-4111-8111-111111111111" });

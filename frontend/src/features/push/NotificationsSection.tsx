@@ -45,9 +45,9 @@ export function NotificationsSection() {
       }
       if (result.reason === "denied") {
         setBlocked(await pushPermissionDenied());
-        toast.warning("Notifications are blocked", "Allow notifications for LenaDena in your phone's settings, then try again.");
+        toast.warning("Notifications are blocked", "Allow notifications for Fairvault in your phone's settings, then try again.");
       } else if (result.reason === "server") {
-        toast.info("Not switched on yet", "Notifications aren't switched on for LenaDena's server yet. Try again after the next update.");
+        toast.info("Not switched on yet", "Notifications aren't switched on for Fairvault's server yet. Try again after the next update.");
       } else {
         toast.error("Couldn't turn reminders on", errorMessage(result.error, "This phone couldn't get a notification token. Check your connection and try again."));
       }
@@ -75,7 +75,7 @@ export function NotificationsSection() {
       </View>
       {blocked && !on ? (
         <Text className="px-1 text-xs leading-4 text-slate" onPress={() => void Linking.openSettings()}>
-          Notifications are blocked for LenaDena in your phone's settings. Tap here to open them.
+          Notifications are blocked for Fairvault in your phone's settings. Tap here to open them.
         </Text>
       ) : null}
       <Text className="px-1 text-xs leading-4 text-slate">The notification shows the amount and the group, so anyone looking at your lock screen can see them. Turn it off here any time.</Text>

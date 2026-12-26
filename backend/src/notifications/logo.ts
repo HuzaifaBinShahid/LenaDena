@@ -12,7 +12,7 @@ export type InlineAttachment = {
 };
 
 export type EmailLogo = {
-  /** Value for the <img src>; undefined means the header shows only the "LenaDena" wordmark. */
+  /** Value for the <img src>; undefined means the header shows only the "Fairvault" wordmark. */
   src?: string;
   attachments: InlineAttachment[];
 };
@@ -34,6 +34,6 @@ export function loadEmailLogo(logoUrl?: string): EmailLogo {
   if (!path) return { attachments: [] };
   return {
     src: `cid:${EMAIL_LOGO_CID}`,
-    attachments: [{ filename: "lenadena-logo.png", content: readFileSync(path), contentType: "image/png", cid: EMAIL_LOGO_CID, contentDisposition: "inline" }],
+    attachments: [{ filename: "fairvault-logo.png", content: readFileSync(path), contentType: "image/png", cid: EMAIL_LOGO_CID, contentDisposition: "inline" }],
   };
 }

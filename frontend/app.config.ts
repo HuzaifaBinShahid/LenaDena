@@ -27,7 +27,7 @@ const blockedAndroidPermissions = [
 ];
 
 const config: ExpoConfig = {
-  name: "LenaDena",
+  name: "Fairvault",
   slug: "lenadena",
   version: "0.1.0",
   orientation: "portrait",
@@ -53,13 +53,13 @@ const config: ExpoConfig = {
     permissions: voiceEnabled ? ["RECORD_AUDIO"] : [],
     blockedPermissions: blockedAndroidPermissions,
     adaptiveIcon: {
-      // Split gold coin on a transparent layer, kept inside the 66dp safe zone so every launcher
-      // mask (circle, squircle, rounded square) shows the whole coin over the violet gradient layer.
+      // The F with a torn receipt edge on a transparent layer, kept inside the 66dp safe zone so every
+      // launcher mask (circle, squircle, rounded square) shows it whole over the blue layer.
       foregroundImage: "./assets/adaptive-icon.png",
       backgroundImage: "./assets/adaptive-background.png",
       // Android 13+ themed icons tint this silhouette.
       monochromeImage: "./assets/adaptive-monochrome.png",
-      backgroundColor: "#6848E6",
+      backgroundColor: "#BFD8FF",
     },
     edgeToEdgeEnabled: true,
   },
@@ -72,18 +72,21 @@ const config: ExpoConfig = {
     [
       "expo-splash-screen",
       {
+        // The first picture of the launch animation: same coin, same size, same blue (components/brand/splashScene.ts).
         image: "./assets/splash-icon.png",
-        backgroundColor: "#1A1037",
+        imageWidth: 123,
+        backgroundColor: "#BFD8FF",
         dark: {
-          backgroundColor: "#1A1037",
+          image: "./assets/splash-icon.png",
+          backgroundColor: "#BFD8FF",
         },
       },
     ],
     [
       "expo-image-picker",
       {
-        photosPermission: "Choose a receipt, payment proof, or profile photo for LenaDena.",
-        cameraPermission: "Take a receipt, payment proof, or profile photo for LenaDena.",
+        photosPermission: "Choose a receipt, payment proof, or profile photo for Fairvault.",
+        cameraPermission: "Take a receipt, payment proof, or profile photo for Fairvault.",
       },
     ],
     [
@@ -111,7 +114,7 @@ const config: ExpoConfig = {
     ],
     ["expo-audio", { microphonePermission: "Use the microphone to turn a short spoken balance into a draft for your review." }],
     ["expo-mlkit-ocr", { iosEngine: "auto" }],
-    ["expo-local-authentication", { faceIDPermission: "Use Face ID to unlock LenaDena and to sign you in." }],
+    ["expo-local-authentication", { faceIDPermission: "Use Face ID to unlock Fairvault and to sign you in." }],
     "expo-secure-store",
     ["expo-build-properties", { ios: { deploymentTarget: "16.4", useFrameworks: "static" } }],
     "expo-sqlite",
@@ -119,9 +122,10 @@ const config: ExpoConfig = {
       ? [[
         "expo-notifications",
         {
-          // The status-bar icon must be a white silhouette on transparent: the themed-icon layer is exactly that.
-          icon: "./assets/adaptive-monochrome.png",
-          color: "#6848E6",
+          // The status-bar icon must be a white silhouette on transparent. It has its own file because the themed-icon
+          // layer keeps a wide margin, which would leave a tiny F in the status bar.
+          icon: "./assets/notification-icon.png",
+          color: "#1C66E6",
           // Messages that arrive while the app is closed go to this channel (the app creates it, and the server names it).
           defaultChannel: "reminders",
         },

@@ -20,6 +20,6 @@ export function describeDeleteError(error: unknown): DeleteErrorCopy {
   if (code === "account_deletion_unavailable") return { title, message: "Deleting accounts isn't switched on for this server yet. Please try again later." };
   if (status === 429) return { title: "Too many attempts", message: "Wait a minute before trying again." };
   if (code === "account_deletion_failed" && typeof message === "string" && message) return { title, message };
-  if (error instanceof TypeError) return { title, message: "LenaDena can't reach its server. Check your connection and try again." };
+  if (error instanceof TypeError) return { title, message: "Fairvault can't reach its server. Check your connection and try again." };
   return { title, message: "Something went wrong, and your account may not be deleted. Please try again." };
 }

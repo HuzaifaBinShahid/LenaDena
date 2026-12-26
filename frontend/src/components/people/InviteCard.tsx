@@ -13,7 +13,7 @@ type InviteCardProps = {
 };
 
 /**
- * The "invite them to LenaDena" block on the People screens: a themed list card of InviteRow options (email,
+ * The "invite them to Fairvault" block on the People screens: a themed list card of InviteRow options (email,
  * share), separated by hairlines. Raised surface with a 1px line border, so it reads in both schemes.
  */
 export function InviteCard({ title, footnote, children }: InviteCardProps) {

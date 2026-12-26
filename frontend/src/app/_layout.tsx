@@ -25,6 +25,8 @@ import { useTheme } from "@/theme/ThemeProvider";
 import { colors } from "@/theme/tokens";
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
+// The phone's still splash goes at once: its slow fade used to cover the start of the launch animation.
+SplashScreen.setOptions({ duration: 0, fade: false });
 
 export default function RootLayout() {
   const [showTransition, setShowTransition] = useState(true);
@@ -38,8 +40,8 @@ export default function RootLayout() {
     Manrope_800ExtraBold,
   });
 
-  // The custom transition mounts beneath the native splash. Hiding only after that first frame
-  // prevents a brief blank frame on slower Android devices.
+  // The launch animation mounts beneath the native splash and asks for it to go once its own first picture is drawn.
+  // It starts to move only after that, so none of it is missed.
   const hideNativeSplash = useCallback(() => {
     if (nativeSplashHidden.current) return;
     nativeSplashHidden.current = true;

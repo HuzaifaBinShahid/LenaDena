@@ -77,7 +77,7 @@ export default function SettingsScreen() {
     try {
       await updateProfile({ name: name.trim(), ...(avatarChanged ? { avatarUri: avatarUri ?? null } : {}) });
       setAvatarChanged(false);
-      toast.success("Profile updated", "Your name and photo now appear across LenaDena.");
+      toast.success("Profile updated", "Your name and photo now appear across Fairvault.");
     } catch (error) {
       toast.error("Couldn't update profile", errorMessage(error));
     } finally {
@@ -283,7 +283,7 @@ function SecuritySection() {
     try {
       const result = await setEnabled(next);
       if (result.ok) {
-        toast.success(next ? `${label} is on` : `${label} is off`, next ? "LenaDena locks when you leave and unlocks with your face or fingerprint." : "LenaDena opens without a biometric check.");
+        toast.success(next ? `${label} is on` : `${label} is off`, next ? "Fairvault locks when you leave and unlocks with your face or fingerprint." : "Fairvault opens without a biometric check.");
         return;
       }
       if (result.reason === "cancelled") return;

@@ -43,7 +43,7 @@ const phrases = {
     debt_reminder: "A small balance is still waiting when you are ready.",
     payment_claimed: "A friend marked their payment as sent. Please check that it arrived.",
     payment_confirmed: "Payment confirmed. The group ledger is smiling again.",
-    payment_self_confirmed: "The payer marked this payment settled because recipient confirmation was unavailable. You can review the group record in LenaDena.",
+    payment_self_confirmed: "The payer marked this payment settled because recipient confirmation was unavailable. You can review the group record in Fairvault.",
     group_invite: "Your people saved you a seat.",
   },
   cheeky: {
@@ -51,7 +51,7 @@ const phrases = {
     debt_reminder: "Your wallet has been tagged. Politely, for now.",
     payment_claimed: "Someone says the money has landed. Time for the trusted eyeball check.",
     payment_confirmed: "Balance closed. Friendship survives another transaction.",
-    payment_self_confirmed: "The payer closed this one with the fallback option. The audit trail is waiting in LenaDena.",
+    payment_self_confirmed: "The payer closed this one with the fallback option. The audit trail is waiting in Fairvault.",
     group_invite: "You have been financially summoned by friends.",
   },
   chaos: {
@@ -73,10 +73,10 @@ const phrases = {
 } as const;
 
 /** Disputes stay neutral in every tone: no humour, no private reply text in email. */
-const NEUTRAL_ATTENTION = "The recipient could not confirm this payment. Open LenaDena to review the private reply.";
+const NEUTRAL_ATTENTION = "The recipient could not confirm this payment. Open Fairvault to review the private reply.";
 const GENERIC_UPDATE = "There is an update in your group ledger.";
-const SAFETY_NOTE = "LenaDena never moves money and never asks for bank details, card numbers or passwords by email. Receipts and payment proof stay in the app.";
-const TONE_NOTE = "You can change the tone of these emails in LenaDena Settings.";
+const SAFETY_NOTE = "Fairvault never moves money and never asks for bank details, card numbers or passwords by email. Receipts and payment proof stay in the app.";
+const TONE_NOTE = "You can change the tone of these emails in Fairvault Settings.";
 
 // Defaults app_claim_notifications() fills in when the profile or group row is missing.
 const PLACEHOLDER_NAME = "Friend";
@@ -143,8 +143,8 @@ function row(label: string, value: string | undefined, stacked = false): DetailR
 function memberReason(context: Context) {
   const at = context.recipientEmail ? ` at ${context.recipientEmail}` : "";
   return context.group
-    ? `You're getting this${at} because you're a member of ${context.group} on LenaDena.`
-    : `You're getting this${at} because you have a LenaDena account.`;
+    ? `You're getting this${at} because you're a member of ${context.group} on Fairvault.`
+    : `You're getting this${at} because you have a Fairvault account.`;
 }
 
 const LOADLY_HOSTS = new Set(["i.loadly.io", "loadly.io"]);
@@ -206,7 +206,7 @@ function replyNote(c: Context) {
 
 function personFooter(c: Context, what: string) {
   return [
-    `You're getting this because ${ownerOf(c)} saved ${c.recipientEmail ?? "your email address"} in their LenaDena people and ${what}. LenaDena only records what two people track; it never moves money. If you don't know them, you can ignore this email.`,
+    `You're getting this because ${ownerOf(c)} saved ${c.recipientEmail ?? "your email address"} in their Fairvault people and ${what}. Fairvault only records what two people track; it never moves money. If you don't know them, you can ignore this email.`,
   ];
 }
 
@@ -224,7 +224,7 @@ const events = {
     },
     badge: { glyph: "+", tone: "violet" },
     heading: (c) => ((c.newEntries?.length ?? 0) > 1 ? `${ownerOf(c)} added new entries` : `New entry from ${ownerOf(c)}`),
-    intro: (c) => `${ownerOf(c)} added ${(c.newEntries?.length ?? 0) > 1 ? "new entries" : "a new entry"} to what you owe each other on LenaDena. Here is what changed.`,
+    intro: (c) => `${ownerOf(c)} added ${(c.newEntries?.length ?? 0) > 1 ? "new entries" : "a new entry"} to what you owe each other on Fairvault. Here is what changed.`,
     extra: () => ["No action needed: this is just so you both see the same figures."],
     highlight: (c) => {
       const only = c.newEntries?.length === 1 ? c.newEntries[0] : undefined;
@@ -279,7 +279,7 @@ const events = {
     },
     badge: { glyph: "↻", tone: "gold" },
     heading: () => "A friendly reminder",
-    intro: (c) => `${ownerOf(c)} set LenaDena to remind you ${c.frequency === "monthly" ? "every month" : "every week"} of what is still open between you. Already settled it? Let ${ownerOf(c)} know and they'll mark it done.`,
+    intro: (c) => `${ownerOf(c)} set Fairvault to remind you ${c.frequency === "monthly" ? "every month" : "every week"} of what is still open between you. Already settled it? Let ${ownerOf(c)} know and they'll mark it done.`,
     highlight: (c) => headlinePosition(c),
     details: (c) => positionRows(c).slice(headlinePosition(c) ? 1 : 0),
     sections: (c) => {
@@ -292,39 +292,39 @@ const events = {
     footer: (c) => personFooter(c, `chose to send you ${c.frequency === "monthly" ? "monthly" : "weekly"} reminders`),
   },
   person_invite: {
-    subject: (c) => `${c.inviter ?? "A friend"} invited you to LenaDena`,
-    preheader: (c) => `${c.inviter ?? "A friend"} uses LenaDena to keep track of what you owe each other. It never moves money.`,
+    subject: (c) => `${c.inviter ?? "A friend"} invited you to Fairvault`,
+    preheader: (c) => `${c.inviter ?? "A friend"} uses Fairvault to keep track of what you owe each other. It never moves money.`,
     badge: { glyph: "+", tone: "violet" },
-    heading: () => "You're invited to LenaDena",
-    intro: (c) => `${c.inviter ?? "A friend"} would like you to join them on LenaDena.`,
+    heading: () => "You're invited to Fairvault",
+    intro: (c) => `${c.inviter ?? "A friend"} would like you to join them on Fairvault.`,
     extra: (c) => [
-      "LenaDena keeps track of what you owe each other — it never moves money. Shared costs, loans and paybacks sit in one clear list you can both see, so nobody has to keep score.",
+      "Fairvault keeps track of what you owe each other — it never moves money. Shared costs, loans and paybacks sit in one clear list you can both see, so nobody has to keep score.",
       c.downloadUrl
         ? "Install the app, sign up with this email address, and you're in."
-        : `Ask ${c.inviter ? firstName(c.inviter) : "whoever invited you"} for the app link: LenaDena is in early access and isn't in the app stores yet.`,
+        : `Ask ${c.inviter ? firstName(c.inviter) : "whoever invited you"} for the app link: Fairvault is in early access and isn't in the app stores yet.`,
     ],
     details: (c) => [row("Invited by", c.inviter), row("You're tracked as", c.personName)],
-    cta: (c) => (c.downloadUrl ? { label: "Get LenaDena", link: { url: c.downloadUrl } } : undefined),
+    cta: (c) => (c.downloadUrl ? { label: "Get Fairvault", link: { url: c.downloadUrl } } : undefined),
     notes: (c) =>
       c.downloadUrl && LOADLY_HOSTS.has(hostOf(c.downloadUrl))
-        ? ["LenaDena is in early access: the button opens Loadly, where the Android app is shared until it arrives on Google Play. Your phone may ask you to allow installs from your browser."]
+        ? ["Fairvault is in early access: the button opens Loadly, where the Android app is shared until it arrives on Google Play. Your phone may ask you to allow installs from your browser."]
         : [],
     footer: (c) => [
-      `You're getting this because ${c.inviter ?? "someone"} saved ${c.recipientEmail ?? "your email address"} in their LenaDena people and asked us to invite you. If you don't know them, you can ignore this email.`,
+      `You're getting this because ${c.inviter ?? "someone"} saved ${c.recipientEmail ?? "your email address"} in their Fairvault people and asked us to invite you. If you don't know them, you can ignore this email.`,
     ],
   },
   group_invite: {
-    subject: (c) => `Join ${c.groupLabel} on LenaDena`,
-    preheader: (c) => `${c.actor ?? "A friend"} invited you to ${c.group ?? "a group"} on LenaDena.`,
+    subject: (c) => `Join ${c.groupLabel} on Fairvault`,
+    preheader: (c) => `${c.actor ?? "A friend"} invited you to ${c.group ?? "a group"} on Fairvault.`,
     badge: { glyph: "+", tone: "violet" },
-    heading: (c) => (c.group ? `You're invited to ${c.group}` : "You're invited to a LenaDena group"),
-    extra: () => ["LenaDena keeps track of shared costs and who owes whom, so nobody has to keep score. It never moves money."],
+    heading: (c) => (c.group ? `You're invited to ${c.group}` : "You're invited to a Fairvault group"),
+    extra: () => ["Fairvault keeps track of shared costs and who owes whom, so nobody has to keep score. It never moves money."],
     details: (c) => [row("Group", c.group), row("Invited by", c.actor), row("Invite expires", c.expiresAt)],
     cta: (c) => ({
       label: c.group && c.group.length <= 24 ? `Join ${c.group}` : "Join the group",
       link: c.inviteUrl ? { url: c.inviteUrl } : { path: "" },
     }),
-    footer: (c) => [`You're getting this because someone invited ${c.recipientEmail ?? "you"} to a group on LenaDena. If you don't know them, you can ignore this email.`],
+    footer: (c) => [`You're getting this because someone invited ${c.recipientEmail ?? "you"} to a group on Fairvault. If you don't know them, you can ignore this email.`],
   },
   expense_added: {
     subject: (c) => `New expense in ${c.groupLabel}`,
@@ -341,11 +341,11 @@ const events = {
     preheader: (c) => (c.amount ? `You have ${c.amount} open in ${c.groupLabel}.` : `A balance in ${c.groupLabel} is still open.`),
     badge: { glyph: "↻", tone: "gold" },
     heading: (c) => (c.group ? `Your balance in ${c.group}` : "Your open balance"),
-    extra: () => ["Already paid? Mark it as paid in LenaDena so it can be confirmed."],
+    extra: () => ["Already paid? Mark it as paid in Fairvault so it can be confirmed."],
     amountLabel: "Open balance",
     details: (c) => [row("Group", c.group)],
     cta: () => ({ label: "Open balance", link: { path: "?tab=plan" } }),
-    footer: (c) => [memberReason(c), "Choose the Quiet email tone in LenaDena Settings to stop balance reminders."],
+    footer: (c) => [memberReason(c), "Choose the Quiet email tone in Fairvault Settings to stop balance reminders."],
   },
   payment_claimed: {
     subject: () => "Payment waiting for your review",
@@ -377,7 +377,7 @@ const events = {
   },
   payment_needs_attention: {
     subject: () => "Payment needs attention",
-    preheader: () => "The recipient could not confirm your payment yet. Open LenaDena to see their reply.",
+    preheader: () => "The recipient could not confirm your payment yet. Open Fairvault to see their reply.",
     badge: { glyph: "!", tone: "coral" },
     heading: () => "A payment needs attention",
     amountLabel: "Amount",
@@ -388,11 +388,11 @@ const events = {
 
 const fallbackEvent: EventDefinition = {
   subject: (c) => `Update from ${c.groupLabel}`,
-  preheader: (c) => `There's an update in ${c.groupLabel} on LenaDena.`,
+  preheader: (c) => `There's an update in ${c.groupLabel} on Fairvault.`,
   badge: { glyph: "•", tone: "violet" },
-  heading: (c) => (c.group ? `There's an update in ${c.group}` : "There's an update in LenaDena"),
+  heading: (c) => (c.group ? `There's an update in ${c.group}` : "There's an update in Fairvault"),
   details: (c) => [row("Group", c.group)],
-  cta: () => ({ label: "Open LenaDena", link: { path: "" } }),
+  cta: () => ({ label: "Open Fairvault", link: { path: "" } }),
 };
 
 export const notificationEventTypes = Object.keys(events) as Array<keyof typeof events>;
@@ -445,7 +445,7 @@ function buildContext(input: NotificationInput): Context {
     ["inviteUrl", typeof payload.url === "string" && payload.url.length <= 2000 ? payload.url.trim() : undefined],
     ["personName", cleanText(payload.personName, 80)],
     ["inviter", cleanText(payload.inviterName, 80)],
-    // Only a plain https link goes behind the "Get LenaDena" button; anything else means no button at all.
+    // Only a plain https link goes behind the "Get Fairvault" button; anything else means no button at all.
     ["downloadUrl", typeof payload.downloadUrl === "string" && payload.downloadUrl.length <= 2000 && /^https:\/\/[^\s"'<>]+$/i.test(payload.downloadUrl.trim()) ? payload.downloadUrl.trim() : undefined],
   ];
   const context: Context = { groupLabel: group ?? PLACEHOLDER_GROUP };
@@ -470,7 +470,7 @@ function isKnownEvent(eventType: string): eventType is keyof typeof events {
 export function buildNotificationModel(input: NotificationInput, options: RenderOptions = {}): { subject: string; model: EmailModel } {
   const definition: EventDefinition = isKnownEvent(input.eventType) ? events[input.eventType] : fallbackEvent;
   const context = buildContext(input);
-  const subject = cleanText(definition.subject(context), 150) ?? "Update from LenaDena";
+  const subject = cleanText(definition.subject(context), 150) ?? "Update from Fairvault";
   const cta = definition.cta(context);
   const url = cta ? resolveLink(cta.link, normalizeBase(options.linkBaseUrl)) : undefined;
   const webLink = url ? /^https?:/i.test(url) : false;
@@ -494,7 +494,7 @@ export function buildNotificationModel(input: NotificationInput, options: Render
       ? {
           cta: { label: cta.label, url },
           fallback: {
-            lead: webLink ? "Button not working? Paste this link into your browser:" : "Button not working? Open this link on the phone where LenaDena is installed:",
+            lead: webLink ? "Button not working? Paste this link into your browser:" : "Button not working? Open this link on the phone where Fairvault is installed:",
             url,
           },
         }

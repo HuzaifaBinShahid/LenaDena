@@ -34,7 +34,7 @@ describe("invitationMessage", () => {
   it("says who invited you to what, and tells the app which group", () => {
     const message = invitationMessage({ inviterName: "Sara Khan", groupName: "Weekend crew", groupId: "g1" });
     expect(message.title).toBe("Sara invited you to Weekend crew");
-    expect(message.body).toBe("Open LenaDena to accept or decline.");
+    expect(message.body).toBe("Open Fairvault to accept or decline.");
     expect(message.data).toEqual({ type: "group_invite", groupId: "g1" });
     expect(message.channelId).toBe(PUSH_CHANNEL);
   });

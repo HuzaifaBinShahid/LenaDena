@@ -52,7 +52,7 @@ export async function withTimeout<T>(work: Promise<T>, ms: number, onTimeout?: (
 /** A user-facing sentence for any thrown value; fetch failures become a connection hint. */
 export function errorMessage(error: unknown, fallback = "Please try again.") {
   if (error instanceof TypeError && /network request failed|failed to fetch|load failed/i.test(error.message)) {
-    return "LenaDena can't reach its server. Check your connection and try again.";
+    return "Fairvault can't reach its server. Check your connection and try again.";
   }
   return error instanceof Error && error.message ? error.message : fallback;
 }

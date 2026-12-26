@@ -18,7 +18,7 @@ const CHOICES: ReadonlyArray<{ value: ReminderFrequency; label: string }> = [
 
 /**
  * Everything about sending one person their account: share it from any app, email the complete statement with a PDF
- * when you tap Send, and optionally choose weekly or monthly reminders. LenaDena sends nothing else on its own:
+ * when you tap Send, and optionally choose weekly or monthly reminders. Fairvault sends nothing else on its own:
  * not when you add an entry and not when you add their address. Names remembered only from past entries can share
  * but not email.
  */

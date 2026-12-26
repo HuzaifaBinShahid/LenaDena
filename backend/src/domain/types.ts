@@ -106,7 +106,7 @@ export type TransactionItem = {
   createdAt: string;
 };
 
-/** Someone the owner keeps individual balances with. Private to the owner; never a LenaDena account. */
+/** Someone the owner keeps individual balances with. Private to the owner; never a Fairvault account. */
 export type Person = {
   id: string;
   /** Trimmed, 1..80 characters, unique per owner case-insensitively. */
@@ -126,7 +126,7 @@ export type Person = {
 
 export type ReminderFrequency = "off" | "weekly" | "monthly";
 
-/** An entry is saved with no email side effect: LenaDena only emails a person when the owner asks it to. */
+/** An entry is saved with no email side effect: Fairvault only emails a person when the owner asks it to. */
 export type CreatedPersonalTransaction = {
   id: string;
 };

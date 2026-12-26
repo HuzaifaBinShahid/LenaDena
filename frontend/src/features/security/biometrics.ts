@@ -116,7 +116,7 @@ function describeError(error: unknown) {
  * Locks the password behind the phone's biometrics. When the secure store can bind a value to a face or fingerprint
  * (`canUseBiometricAuthentication`) it does, and the system releases it only after a successful check. Some Android
  * phones rate their face unlock as too weak for that: the value then sits in the encrypted store and every read is
- * preceded by LenaDena's own biometric check, so it works for them too, with a weaker guarantee.
+ * preceded by Fairvault's own biometric check, so it works for them too, with a weaker guarantee.
  */
 export async function saveBiometricCredential(credential: BiometricCredential, promptMessage: string): Promise<CredentialSaveResult> {
   const protection: CredentialProtection = SecureStore.canUseBiometricAuthentication() ? "hardware" : "gated";

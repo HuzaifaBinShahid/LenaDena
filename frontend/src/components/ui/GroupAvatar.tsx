@@ -18,7 +18,7 @@ const dimensions = {
 export function GroupAvatar({ accent, size = "md" }: GroupAvatarProps) {
   const { scheme } = useTheme();
   const config = dimensions[size];
-  // The stored accent is decoration only: it always goes through a fixed LenaDena skin, never rendered raw (§1.7).
+  // The stored accent is decoration only: it always goes through a fixed Fairvault skin, never rendered raw (§1.7).
   // Light uses the skin's pastel tile; dark swaps it for the deep themed tint so the tile never glows.
   const tone = groupSkinTone(groupSkin(accent), scheme);
   return (

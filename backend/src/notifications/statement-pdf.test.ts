@@ -63,7 +63,7 @@ describe("renderStatementPdf", () => {
     expect(text).toContain("Manrope-ExtraBold");
     expect(text).not.toContain("Helvetica");
     expect(hasInfoString(pdf, "Statement: Huzaifa Bin Shahid and Ali Raza")).toBe(true);
-    expect(hasInfoString(pdf, "LenaDena")).toBe(true);
+    expect(hasInfoString(pdf, "Fairvault")).toBe(true);
     expect(text).toContain("D:20261110093000Z");
   });
 
@@ -169,27 +169,27 @@ describe("statementFileName", () => {
   const generatedAt = "2026-11-10T23:30:00.000Z";
 
   it("uses the person's name and the UTC date", () => {
-    expect(statementFileName({ personName: "Ali", generatedAt })).toBe("LenaDena-statement-Ali-2026-11-10.pdf");
-    expect(statementFileName({ personName: "Ali Raza", generatedAt })).toBe("LenaDena-statement-AliRaza-2026-11-10.pdf");
+    expect(statementFileName({ personName: "Ali", generatedAt })).toBe("Fairvault-statement-Ali-2026-11-10.pdf");
+    expect(statementFileName({ personName: "Ali Raza", generatedAt })).toBe("Fairvault-statement-AliRaza-2026-11-10.pdf");
   });
 
   it("strips everything that is not an ASCII letter or digit, accents included", () => {
-    expect(statementFileName({ personName: "José O'Neil-Smith/../x", generatedAt })).toBe("LenaDena-statement-JoseONeilSmithx-2026-11-10.pdf");
-    expect(statementFileName({ personName: "A\u0000b\\c:d*e?f\"g<h>i|j k", generatedAt })).toBe("LenaDena-statement-Abcdefghijk-2026-11-10.pdf");
+    expect(statementFileName({ personName: "José O'Neil-Smith/../x", generatedAt })).toBe("Fairvault-statement-JoseONeilSmithx-2026-11-10.pdf");
+    expect(statementFileName({ personName: "A\u0000b\\c:d*e?f\"g<h>i|j k", generatedAt })).toBe("Fairvault-statement-Abcdefghijk-2026-11-10.pdf");
   });
 
   it("falls back to 'statement' when nothing printable is left", () => {
-    expect(statementFileName({ personName: "علي 😀", generatedAt })).toBe("LenaDena-statement-statement-2026-11-10.pdf");
-    expect(statementFileName({ personName: "", generatedAt })).toBe("LenaDena-statement-statement-2026-11-10.pdf");
+    expect(statementFileName({ personName: "علي 😀", generatedAt })).toBe("Fairvault-statement-statement-2026-11-10.pdf");
+    expect(statementFileName({ personName: "", generatedAt })).toBe("Fairvault-statement-statement-2026-11-10.pdf");
   });
 
   it("caps a very long name and takes the date in UTC", () => {
     const name = statementFileName({ personName: "A".repeat(200), generatedAt: "2026-11-10T23:59:59.000Z" });
-    expect(name).toBe(`LenaDena-statement-${"A".repeat(40)}-2026-11-10.pdf`);
-    expect(statementFileName({ personName: "Ali", generatedAt: "2026-11-11T00:00:00+05:00" })).toBe("LenaDena-statement-Ali-2026-11-10.pdf");
+    expect(name).toBe(`Fairvault-statement-${"A".repeat(40)}-2026-11-10.pdf`);
+    expect(statementFileName({ personName: "Ali", generatedAt: "2026-11-11T00:00:00+05:00" })).toBe("Fairvault-statement-Ali-2026-11-10.pdf");
   });
 
   it("never throws on an unparsable timestamp", () => {
-    expect(statementFileName({ personName: "Ali", generatedAt: "nope" })).toMatch(/^LenaDena-statement-Ali-\d{4}-\d{2}-\d{2}\.pdf$/);
+    expect(statementFileName({ personName: "Ali", generatedAt: "nope" })).toMatch(/^Fairvault-statement-Ali-\d{4}-\d{2}-\d{2}\.pdf$/);
   });
 });

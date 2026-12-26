@@ -2,7 +2,7 @@ import { cleanText } from "./format.js";
 import { parseStatement } from "./statement.js";
 import { renderStatementPdf, statementFileName } from "./statement-pdf.js";
 
-/** Outbox event types that go to a saved person (an email address with no LenaDena account behind it). */
+/** Outbox event types that go to a saved person (an email address with no Fairvault account behind it). */
 export const PERSON_EMAIL_EVENTS: ReadonlySet<string> = new Set(["person_statement", "person_entry", "person_reminder"]);
 
 export type PersonMailExtras = {

@@ -1,7 +1,7 @@
 // Invites for People: the share-sheet message and the app download link. Pure (Vitest runs it): no react-native.
 import { firstName } from "../../lib/format";
 
-/** LenaDena's Loadly page, where the Android APK is shared while the app isn't on Google Play. */
+/** Fairvault's Loadly page, where the Android APK is shared while the app isn't on Google Play. */
 export const LOADLY_DOWNLOAD_URL = "https://loadly.io/kzM0n7qg";
 
 /**
@@ -29,7 +29,7 @@ export type InviteMessageInput = {
 /** Titles the share sheet (email subject on some targets). */
 export function inviteShareTitle(inviterName?: string): string {
   const inviter = firstName(inviterName ?? "");
-  return inviter ? `${inviter} invited you to LenaDena` : "You're invited to LenaDena";
+  return inviter ? `${inviter} invited you to Fairvault` : "You're invited to Fairvault";
 }
 
 /**
@@ -37,7 +37,7 @@ export function inviteShareTitle(inviterName?: string): string {
  *
  *   Hi Mani! 👋
  *
- *   Huzaifa invited you to LenaDena — the app we use to keep track of what we owe each other. It never moves
+ *   Huzaifa invited you to Fairvault — the app we use to keep track of what we owe each other. It never moves
  *   money; it just keeps the tab clear for both of us.
  *
  *   📲 Get the Android app: https://i.loadly.io/…
@@ -52,7 +52,7 @@ export function buildInviteMessage({ personName, inviterName, downloadUrl }: Inv
   const link = cleanDownloadUrl(downloadUrl);
   const greeting = person ? `Hi ${person}! 👋` : "Hi! 👋";
   const who = inviter ? `${inviter} invited you` : "You're invited";
-  const pitch = `${who} to LenaDena — the app we use to keep track of what we owe each other. It never moves money; it just keeps the tab clear for both of us.`;
+  const pitch = `${who} to Fairvault — the app we use to keep track of what we owe each other. It never moves money; it just keeps the tab clear for both of us.`;
   const getIt = link
     ? `📲 Get the Android app: ${link}`
     : inviter ? `📲 Ask ${inviter} for the app link.` : "📲 Ask me for the app link.";

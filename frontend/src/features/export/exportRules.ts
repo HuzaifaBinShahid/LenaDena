@@ -10,17 +10,18 @@ export const EXPORT_CHOICES: ReadonlyArray<{ format: ExportFormat; title: string
   { format: "json", title: "Everything (JSON)", detail: "All of it, plus your groups, saved people, activity and emails. For keeping a full copy or moving elsewhere.", icon: "download" },
 ];
 
-/** lenadena-export-2026-11-17.csv, by the phone's own date. */
+/** fairvault-export-2026-11-17.csv, by the phone's own date. */
 export function exportFileName(format: ExportFormat, now: Date = new Date()): string {
   const pad = (value: number) => String(value).padStart(2, "0");
-  return `lenadena-export-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.${format}`;
+  return `fairvault-export-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.${format}`;
 }
 
 export function exportMimeType(format: ExportFormat): string {
   return format === "csv" ? "text/csv" : "application/json";
 }
 
-/** Old exports are personal data: any left in the cache from an earlier day is removed before a new one is made. */
+/** Old exports are personal data: any left in the cache from an earlier day is removed before a new one is made.
+ * The second name is the app's earlier one. */
 export function isExportFileName(name: string): boolean {
-  return /^lenadena-export-\d{4}-\d{2}-\d{2}\.(csv|json)$/.test(name);
+  return /^(fairvault|lenadena)-export-\d{4}-\d{2}-\d{2}\.(csv|json)$/.test(name);
 }

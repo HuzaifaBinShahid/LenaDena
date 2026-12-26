@@ -52,7 +52,7 @@ export function usePersonInvite() {
       await invitePerson(person.id);
       toast.success(
         person.email ? `Invite sent to ${person.email}` : "Invite sent",
-        `${personFirstName(person.name)} will get an email with how to join LenaDena.`,
+        `${personFirstName(person.name)} will get an email with how to join Fairvault.`,
       );
       return true;
     } catch (error) {

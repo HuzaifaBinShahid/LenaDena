@@ -29,7 +29,7 @@ function paymentSubtitle(item: Settlement) {
 /** The existing three-way fallback line for a sent claim, unchanged. */
 function claimNote(claim: Settlement) {
   return !claim.recipientHasOpenedApp
-    ? `${claim.recipient.name} has not opened LenaDena · fallback is ready`
+    ? `${claim.recipient.name} has not opened Fairvault · fallback is ready`
     : claim.canSelfSettle
       ? "Review window ended · you can close this yourself"
       : `Fallback available ${claim.selfSettleAvailableAt ? formatDateTime(claim.selfSettleAvailableAt) : "after the review window"}`;
@@ -163,9 +163,9 @@ export const ReviewsView = memo(function ReviewsView(_props: HomeTabProps) {
       <LedgerRow
         leading={<EntryTile icon="alert-circle" tone="neutral" ringColor={c.raised} />}
         title="Payments unavailable"
-        subtitle="Can't reach LenaDena"
-        note="Reviews and sent payments appear once LenaDena reconnects."
-        accessibilityLabel="Payments unavailable. Reviews and sent payments appear once LenaDena reconnects."
+        subtitle="Can't reach Fairvault"
+        note="Reviews and sent payments appear once Fairvault reconnects."
+        accessibilityLabel="Payments unavailable. Reviews and sent payments appear once Fairvault reconnects."
         footer={<Button label="Try again" size="md" variant="secondary" onPress={() => void refresh()} />}
       />
     );

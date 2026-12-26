@@ -23,7 +23,7 @@ export function invitationMessage(target: Pick<InvitationPushTarget, "inviterNam
   const group = cleanText(target.groupName, 80) ?? "a group";
   return {
     title: `${inviter} invited you to ${group}`,
-    body: "Open LenaDena to accept or decline.",
+    body: "Open Fairvault to accept or decline.",
     data: { type: "group_invite", groupId: target.groupId },
     channelId: PUSH_CHANNEL,
   };

@@ -1,10 +1,10 @@
-# LenaDena Design System
+# Fairvault Design System
 
 ## Direction
 
-LenaDena uses a mixed dark-and-light interface: a near-black plum shell flows into saturated violet, translucent bordered surfaces create a lightweight glass effect, and pale lavender working surfaces keep financial information readable. Positive green, negative coral, and warning amber remain semantic colors rather than brand decoration.
+Fairvault uses a mixed dark-and-light interface: a near-black plum shell flows into saturated violet, translucent bordered surfaces create a lightweight glass effect, and pale lavender working surfaces keep financial information readable. Positive green, negative coral, and warning amber remain semantic colors rather than brand decoration.
 
-Dark mode (Light / Dark / System) turns the working surfaces into a deep night purple: canvas `#110B22`, raised cards `#1B1433`, fills `#271E45`, hairlines `#2F2653`, text `#F3EFFF` / `#A79FC3`. Surfaces rise by lightness and carry 1px hairlines because shadows vanish; semantic colours brighten (mint `#5AD6AC`, coral `#FF7E9A`, gold `#F2BD6B`); brand shells, the violet primary and white-on-violet labels stay the same. Selected states are always unmistakable: a solid violet (or coral / mint for owe / owed) pill or a 2px violet ring with a check. The logo is a gold coin split in two on the violet gradient (`CoinMark`).
+Dark mode (Light / Dark / System) turns the working surfaces into a deep night purple: canvas `#110B22`, raised cards `#1B1433`, fills `#271E45`, hairlines `#2F2653`, text `#F3EFFF` / `#A79FC3`. Surfaces rise by lightness and carry 1px hairlines because shadows vanish; semantic colours brighten (mint `#5AD6AC`, coral `#FF7E9A`, gold `#F2BD6B`); brand shells, the violet primary and white-on-violet labels stay the same. Selected states are always unmistakable: a solid violet (or coral / mint for owe / owed) pill or a 2px violet ring with a check. The logo is a navy F (`#0F2350`) with a torn receipt edge on light blue (`#BFD8FF`); the launch animation uses the same blue with a bright blue printer and a gold coin that carries the F.
 
 The home gradient must continue behind the status-bar safe area. The pale workspace overlaps the gradient with a 32-point rounded top edge, a subtle highlight, and a restrained upward shadow so the transition feels layered rather than segmented.
 
@@ -20,12 +20,12 @@ The direction borrows proven information patterns without copying another produc
 
 ## Authentication and lock screens
 
-These screens follow the Login / SignUp reference, translated into LenaDena's palette:
+These screens follow the Login / SignUp reference, translated into Fairvault's palette:
 
-- A deep night-to-plum sky fills the screen. `SpaceBackdrop` draws the scene in SVG: a mint-teal planet (the monogram's exchange dot) bleeding off the top right with marbled cloud bands and a tilted orbit ring, a lavender moon cropped at the left edge, violet nebula glow, stars, sparkles, and one shooting streak. The mint dot rides the near ring.
+- A deep night-to-plum sky fills the screen. `SpaceBackdrop` draws the scene in SVG: a mint-teal planet bleeding off the top right with marbled cloud bands and a tilted orbit ring, a lavender moon cropped at the left edge, violet nebula glow, stars, sparkles, and one shooting streak. The mint dot rides the near ring.
 - The header pairs the light `BrandMark` with an uppercase, letter-spaced mode link: `Have an account? Sign in` / `New here? Sign up`. Narrow phones drop the wordmark.
 - An oversized uppercase Manrope ExtraBold heading (`Sign up`, `Sign in`, `Welcome back,` with the name in lavender) sits below the scene, followed by one short label, dark inputs, and the violet-to-blue `gradient` button.
-- The reference's "Or continue with" row holds the biometric sign-in shortcut when it is available; LenaDena shows no social buttons it does not support. The small print states that LenaDena never holds or moves money, and a quiet copyright closes the page.
+- The reference's "Or continue with" row holds the biometric sign-in shortcut when it is available; Fairvault shows no social buttons it does not support. The small print states that Fairvault never holds or moves money, and a quiet copyright closes the page.
 - At 900 points and wider the layout splits like the reference web frame: the scene fills the left panel with `Shared money, / minus the awkward.` in white and lavender, and the form centers on the right.
 - The scene makes one finite entrance (planet, moon, and stars fade and settle) and stays still under reduced motion. Stars are kept out of the form area on phones, and a top scrim keeps the header legible over the planet.
 
@@ -43,7 +43,7 @@ These screens follow the Login / SignUp reference, translated into LenaDena's pa
 - Navigation target: four equal-width tabs in a centered floating bottom bar, each at least 58 points high.
 - Typography: bundled Manrope 400–800 weights, 26–34 point screen or financial headlines, and 13–15 point body copy.
 - Shadows: violet-tinted depth under financial heroes and floating controls; subtle elevation elsewhere.
-- Motion: 80–180 ms touch and selection feedback; a 1.85-second composed splash; opacity and transform only; reduced-motion aware.
+- Motion: 80–180 ms touch and selection feedback; a 3.2-second launch animation (pre-rendered 3D scene, name drawn live); opacity and transform only; reduced-motion aware.
 
 ## Color roles
 

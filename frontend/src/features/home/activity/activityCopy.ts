@@ -40,7 +40,7 @@ export function chartMessage(situation: ChartSituation): Pick<AreaChartProps, "s
   const phrase = periodPhrase(period);
   if (loading) return { state: "loading", overlay: undefined };
   if (offline) {
-    return { state: "flat", overlay: { icon: "alert-circle", title: "Can't reach LenaDena", detail: "Pull your history again when you're back online." } };
+    return { state: "flat", overlay: { icon: "alert-circle", title: "Can't reach Fairvault", detail: "Pull your history again when you're back online." } };
   }
   if (noTransactions) {
     return { state: "flat", overlay: { icon: "pulse", title: "No activity yet", detail: "Entries you add will draw your balance history here." } };

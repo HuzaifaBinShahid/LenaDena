@@ -1,8 +1,8 @@
 # Voice entry research history ("say it instead of filling the form")
 
-> **Current implementation:** LenaDena now uses a server-side Deepgram transcription key for short English or Urdu individual-balance commands, then shows a confirmation-first draft. This older on-device-only design note is retained as research context; it is not the current technical contract. Use [Deepgram voice entry](DEEPGRAM_VOICE.md) for setup, privacy rules, testing, and troubleshooting.
+> **Current implementation:** Fairvault now uses a server-side Deepgram transcription key for short English or Urdu individual-balance commands, then shows a confirmation-first draft. This older on-device-only design note is retained as research context; it is not the current technical contract. Use [Deepgram voice entry](DEEPGRAM_VOICE.md) for setup, privacy rules, testing, and troubleshooting.
 
-Goal: the owner says *"add this expense to Sharjeel's name where I owe him 1500"* and LenaDena records it, from the home screen, the individual-balance form and the group-expense form — **without any AI service** (no LLM, no cloud parsing, no API keys, no per-request cost).
+Goal: the owner says *"add this expense to Sharjeel's name where I owe him 1500"* and Fairvault records it, from the home screen, the individual-balance form and the group-expense form — **without any AI service** (no LLM, no cloud parsing, no API keys, no per-request cost).
 
 Verdict: **yes, this is buildable and it is the right approach for this app**, because the domain is tiny and closed (an amount, a direction, a person we already know, an optional title, date and group). The two halves are:
 

@@ -1,5 +1,5 @@
 /**
- * LenaDena's MCP server: what Claude or another MCP client can ask about one person's ledger. Read-only for now.
+ * Fairvault's MCP server: what Claude or another MCP client can ask about one person's ledger. Read-only for now.
  * A new instance is made for every request and is bound to that request's user, so a tool can never be asked about
  * someone else: no tool takes a user id.
  */
@@ -60,8 +60,8 @@ const refuse = (message: string): CallToolResult => ({ content: [{ type: "text",
 
 export function createLedgerMcpServer({ ledger, userId, onError }: Context) {
   const server = new McpServer(
-    { name: "lenadena", version: "0.1.0" },
-    { instructions: "LenaDena tracks money owed between friends. It never moves money. These tools only read the signed-in person's own ledger. Amounts are given in minor units and as formatted text; never add amounts in different currencies together." },
+    { name: "fairvault", version: "0.1.0" },
+    { instructions: "Fairvault tracks money owed between friends. It never moves money. These tools only read the signed-in person's own ledger. Amounts are given in minor units and as formatted text; never add amounts in different currencies together." },
   );
 
   /** Domain errors are safe to show; anything else is reported and replaced by a plain message. */
@@ -71,7 +71,7 @@ export function createLedgerMcpServer({ ledger, userId, onError }: Context) {
     } catch (error) {
       if (error instanceof DomainError) return refuse(error.message);
       onError?.(error);
-      return refuse("LenaDena could not read that right now. Try again in a moment.");
+      return refuse("Fairvault could not read that right now. Try again in a moment.");
     }
   };
 

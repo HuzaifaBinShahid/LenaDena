@@ -48,7 +48,7 @@ export type LedgerActions = {
   /** Their entries stay in Activity, unlinked. */
   deletePerson: (id: string) => Promise<void>;
   /**
-   * Emails a saved person (with an email) an invite to install LenaDena, with the app link when one is configured.
+   * Emails a saved person (with an email) an invite to install Fairvault, with the app link when one is configured.
    * Rejects with friendly copy: no email, already invited in the last 12 hours, or a server without People.
    */
   invitePerson: (id: string) => Promise<{ queuedAt: string }>;

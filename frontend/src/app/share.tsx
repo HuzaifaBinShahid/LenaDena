@@ -49,7 +49,7 @@ export default function ShareScreen() {
       {!isResolving && !image ? (
         <View className="rounded-card border border-line bg-raised p-6">
           <Text className="text-lg font-bold text-ink">No shared image found</Text>
-          <Text className="mt-2 text-sm leading-5 text-slate">Open a receipt in WhatsApp, tap Share, and choose LenaDena. You can also choose a receipt from Add expense.</Text>
+          <Text className="mt-2 text-sm leading-5 text-slate">Open a receipt in WhatsApp, tap Share, and choose Fairvault. You can also choose a receipt from Add expense.</Text>
           <View className="mt-5"><Button label="Add expense" icon="plus" onPress={() => router.replace("/expense/new")} /></View>
         </View>
       ) : null}

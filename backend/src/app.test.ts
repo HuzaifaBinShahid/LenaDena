@@ -14,7 +14,7 @@ afterEach(async () => {
   await Promise.all(openApps.splice(0).map((app) => app.close()));
 });
 
-describe("LenaDena API", () => {
+describe("Fairvault API", () => {
   it("reports health without authentication", async () => {
     const app = await createApp();
     const response = await app.inject({ method: "GET", url: "/health" });

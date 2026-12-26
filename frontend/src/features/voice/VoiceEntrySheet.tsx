@@ -30,7 +30,7 @@ type VoiceEntrySheetProps = {
 type CaptureState = "ready" | "listening" | "transcribing" | "draft";
 
 /**
- * Records a tiny clip locally, sends it only to the authenticated LenaDena backend, then presents a reviewable
+ * Records a tiny clip locally, sends it only to the authenticated Fairvault backend, then presents a reviewable
  * personal-balance draft. There is intentionally no direct financial write in the capture path.
  */
 export function VoiceEntrySheet({ visible, onClose, people, currency, onSave, onEdit, saving = false, defaultLanguage, runWithoutLocking }: VoiceEntrySheetProps) {

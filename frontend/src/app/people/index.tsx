@@ -50,7 +50,7 @@ export default function PeopleScreen() {
           variant="inset"
           icon="alert-circle"
           title="People are offline"
-          detail="Your people show up once LenaDena reconnects."
+          detail="Your people show up once Fairvault reconnects."
           action={{ label: "Try again", onPress: () => void refresh() }}
         />
       </LedgerList>

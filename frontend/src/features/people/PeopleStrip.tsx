@@ -160,7 +160,7 @@ function OfflinePeopleCard({ onRetry }: { onRetry: () => void }) {
       </View>
       <View style={styles.cardCopy}>
         {createElement(NativeText, { style: styles.cardTitle, maxFontSizeMultiplier: 1.4 }, "People are offline")}
-        {createElement(NativeText, { style: styles.cardDetail, maxFontSizeMultiplier: 1.4 }, "They show up once LenaDena reconnects.")}
+        {createElement(NativeText, { style: styles.cardDetail, maxFontSizeMultiplier: 1.4 }, "They show up once Fairvault reconnects.")}
       </View>
       <Button label="Retry" variant="ghost" size="sm" onPress={onRetry} />
     </View>

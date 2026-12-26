@@ -264,7 +264,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // supabase-js clears the local session even when revoking fails, except when an expired session
     // cannot be refreshed offline; only then is the person still signed in.
     if (error && (await client.auth.getSession()).data.session) {
-      throw new Error("You're offline, so LenaDena couldn't sign you out. Try again when you're connected.");
+      throw new Error("You're offline, so Fairvault couldn't sign you out. Try again when you're connected.");
     }
     recoveringRef.current = false;
     setRecovering(false);

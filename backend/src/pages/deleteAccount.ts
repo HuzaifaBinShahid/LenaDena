@@ -7,23 +7,23 @@ import { emailLink, POLICY_UPDATED, renderPage, type PageContact } from "./layou
  * Requests that arrive by email are carried out with `pnpm --filter @lenadena/backend delete-account` (DEPLOYMENT.md).
  */
 export function deleteAccountPage(contact: PageContact): string {
-  const write = emailLink(contact, "Delete my LenaDena account", "the contact address for this app");
+  const write = emailLink(contact, "Delete my Fairvault account", "the contact address for this app");
   const byEmail = contact.email
     ? `<p>If you cannot open the app, for example because you uninstalled it or forgot your password, email ${write}. Write from the email address you signed up with and say that you want your account deleted.</p>
 <p>We will reply to check that the account is yours, and we may ask a question only its owner could answer. We delete the account within 30 days of your request and tell you when it is done.</p>`
     : `<p>Our contact address is not published on this page yet, so requests by email are not available right now. Please use the in-app option above.</p>`;
   return renderPage({
     title: "Delete your account",
-    description: "How to delete your LenaDena account and the information tied to it, and what happens when you do.",
+    description: "How to delete your Fairvault account and the information tied to it, and what happens when you do.",
     path: "/delete-account",
     body: `
-<h1>Delete your LenaDena account</h1>
+<h1>Delete your Fairvault account</h1>
 <p class="meta">Last updated ${POLICY_UPDATED}</p>
-<p>You can delete your LenaDena account, and the information tied to it, at any time. Deleting is permanent: it cannot be undone and we cannot bring an account back afterwards.</p>
+<p>You can delete your Fairvault account, and the information tied to it, at any time. Deleting is permanent: it cannot be undone and we cannot bring an account back afterwards.</p>
 
 <h2 id="in-app">Delete it in the app (fastest)</h2>
 <ol>
-<li>Open LenaDena and sign in.</li>
+<li>Open Fairvault and sign in.</li>
 <li>Open the <strong>Account</strong> page (Settings) and scroll to the bottom.</li>
 <li>Tap <strong>Delete account</strong>.</li>
 <li>Type your password and the word <strong>DELETE</strong>, then confirm.</li>

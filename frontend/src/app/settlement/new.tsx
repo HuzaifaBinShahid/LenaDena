@@ -77,7 +77,7 @@ export default function ClaimPaymentScreen() {
   if (!group) {
     return (
       <Screen>
-        <PageHeader title="I paid" subtitle="Money moves outside LenaDena" />
+        <PageHeader title="I paid" subtitle="Money moves outside Fairvault" />
         {planState === "loading" ? (
           <View style={styles.loading}>
             <Spinner />
@@ -99,7 +99,7 @@ export default function ClaimPaymentScreen() {
 
   return (
     <Screen>
-      <PageHeader title="I paid" subtitle="Money moves outside LenaDena" />
+      <PageHeader title="I paid" subtitle="Money moves outside Fairvault" />
       <View style={styles.card}>
         <LayeredGroupCard
           variant="compact"
@@ -155,7 +155,7 @@ export default function ClaimPaymentScreen() {
         </Field>
         <View className="gap-3">
           <Button label="Submit for review" icon="send" fullWidth size="lg" loading={saving} disabled={noRecipients} onPress={submit} />
-          <Text className="px-1 text-center text-xs leading-4 text-slate">The recipient confirms this claim. If they have never opened LenaDena, or don't respond within 72 hours, you can settle it yourself with a clear label.</Text>
+          <Text className="px-1 text-center text-xs leading-4 text-slate">The recipient confirms this claim. If they have never opened Fairvault, or don't respond within 72 hours, you can settle it yourself with a clear label.</Text>
         </View>
       </View>
     </Screen>
