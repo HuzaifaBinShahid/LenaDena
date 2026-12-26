@@ -27,7 +27,7 @@ const blockedAndroidPermissions = [
 ];
 
 const config: ExpoConfig = {
-  name: "LenaDena",
+  name: "Fairvault",
   slug: "lenadena",
   version: "0.1.0",
   orientation: "portrait",
@@ -53,13 +53,13 @@ const config: ExpoConfig = {
     permissions: voiceEnabled ? ["RECORD_AUDIO"] : [],
     blockedPermissions: blockedAndroidPermissions,
     adaptiveIcon: {
-      // Split gold coin on a transparent layer, kept inside the 66dp safe zone so every launcher
-      // mask (circle, squircle, rounded square) shows the whole coin over the violet gradient layer.
+      // Receipt printer and dollar coin on a transparent layer, kept inside the 66dp safe zone so every
+      // launcher mask (circle, squircle, rounded square) shows them whole over the mint layer.
       foregroundImage: "./assets/adaptive-icon.png",
       backgroundImage: "./assets/adaptive-background.png",
       // Android 13+ themed icons tint this silhouette.
       monochromeImage: "./assets/adaptive-monochrome.png",
-      backgroundColor: "#6848E6",
+      backgroundColor: "#C9F2E2",
     },
     edgeToEdgeEnabled: true,
   },
@@ -72,18 +72,21 @@ const config: ExpoConfig = {
     [
       "expo-splash-screen",
       {
+        // The first picture of the launch animation: same coin, same size, same mint (components/brand/splashScene.ts).
         image: "./assets/splash-icon.png",
-        backgroundColor: "#1A1037",
+        imageWidth: 123,
+        backgroundColor: "#C9F2E2",
         dark: {
-          backgroundColor: "#1A1037",
+          image: "./assets/splash-icon.png",
+          backgroundColor: "#C9F2E2",
         },
       },
     ],
     [
       "expo-image-picker",
       {
-        photosPermission: "Choose a receipt, payment proof, or profile photo for LenaDena.",
-        cameraPermission: "Take a receipt, payment proof, or profile photo for LenaDena.",
+        photosPermission: "Choose a receipt, payment proof, or profile photo for Fairvault.",
+        cameraPermission: "Take a receipt, payment proof, or profile photo for Fairvault.",
       },
     ],
     [
@@ -111,7 +114,7 @@ const config: ExpoConfig = {
     ],
     ["expo-audio", { microphonePermission: "Use the microphone to turn a short spoken balance into a draft for your review." }],
     ["expo-mlkit-ocr", { iosEngine: "auto" }],
-    ["expo-local-authentication", { faceIDPermission: "Use Face ID to unlock LenaDena and to sign you in." }],
+    ["expo-local-authentication", { faceIDPermission: "Use Face ID to unlock Fairvault and to sign you in." }],
     "expo-secure-store",
     ["expo-build-properties", { ios: { deploymentTarget: "16.4", useFrameworks: "static" } }],
     "expo-sqlite",
