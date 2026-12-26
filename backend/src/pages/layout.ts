@@ -14,13 +14,13 @@ export type PageContact = {
 };
 
 /** Shown on both pages. Change it whenever the policy text changes in a way people should know about. */
-export const POLICY_UPDATED = "23 December 2026";
+export const POLICY_UPDATED = "26 December 2026";
 
 export type PagePath = "/privacy" | "/delete-account";
 
 export function contactFrom(config: Pick<AppConfig, "supportEmail" | "operatorName">): PageContact {
   return {
-    operator: config.operatorName ?? "the LenaDena team",
+    operator: config.operatorName ?? "the Fairvault team",
     ...(config.supportEmail ? { email: config.supportEmail } : {}),
   };
 }
@@ -96,20 +96,20 @@ export function renderPage(page: PageParts, contact: PageContact): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="${escapeHtml(page.description)}">
-<title>${escapeHtml(page.title)} · LenaDena</title>
+<title>${escapeHtml(page.title)} · Fairvault</title>
 <link rel="icon" href="data:,">
 <style>${STYLE}</style>${page.head ?? ""}
 </head>
 <body>
 <header>
-<span class="brand"><span class="coin" aria-hidden="true"></span>LenaDena</span>
+<span class="brand"><span class="coin" aria-hidden="true"></span>Fairvault</span>
 <nav aria-label="Legal pages">${link("/privacy", "Privacy policy", true)}${link("/delete-account", "Delete your account", true)}</nav>
 </header>
 <main>
 ${page.body}
 </main>
 <footer>
-<p>LenaDena is run by ${escapeHtml(contact.operator)}.</p>
+<p>Fairvault is run by ${escapeHtml(contact.operator)}.</p>
 <p>${link("/privacy", "Privacy policy")}${link("/delete-account", "Delete your account")}</p>
 </footer>
 </body>

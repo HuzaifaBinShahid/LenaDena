@@ -140,9 +140,9 @@ for (const template of readAuthTemplates()) {
 
 const groups = [...new Set(entries.map((entry) => entry.group))];
 const index = `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LenaDena email previews</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fairvault email previews</title>
 <style>body{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;margin:32px;color:#171129;background:#F5F2FA}h1{font-size:22px}h2{font-size:15px;margin:28px 0 8px}table{border-collapse:collapse;background:#fff;border:1px solid #E3DDEC}td{padding:8px 14px;border-top:1px solid #E3DDEC;font-size:14px}a{color:#4B2AA4}.muted{color:#6E6880}</style>
-</head><body><h1>LenaDena email previews</h1><p class="muted">Notification samples use today's outbox payloads. Auth templates are rendered with sample values and a local logo.</p>
+</head><body><h1>Fairvault email previews</h1><p class="muted">Notification samples use today's outbox payloads. Auth templates are rendered with sample values and a local logo.</p>
 ${groups
   .map(
     (group) =>

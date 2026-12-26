@@ -21,7 +21,7 @@ export type AppConfig = {
   notificationsCronSecret?: string;
   /** Public contact address on the privacy policy and account deletion pages (SUPPORT_EMAIL). Unset shows no address. */
   supportEmail?: string;
-  /** Who runs the app, as named on those pages (OPERATOR_NAME). Unset reads "the LenaDena team". */
+  /** Who runs the app, as named on those pages (OPERATOR_NAME). Unset reads "the Fairvault team". */
   operatorName?: string;
   /**
    * Firebase service account for push notifications, from FIREBASE_SERVICE_ACCOUNT_JSON (the key file's JSON, or that

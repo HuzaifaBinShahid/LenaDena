@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Publishes the branded LenaDena auth emails to the hosted Supabase project.
+// Publishes the branded Fairvault auth emails to the hosted Supabase project.
 //
 //   SUPABASE_ACCESS_TOKEN=<personal access token> node --env-file=backend/.env supabase/templates/apply.mjs
 //
@@ -240,7 +240,7 @@ async function main() {
   if (needsUpload && !secretKey) fail("SUPABASE_SECRET_KEY is not set, so the logo cannot be uploaded. Run with --env-file=backend/.env.");
   if (!ref && accessToken) fail("Could not read the project ref from SUPABASE_URL (custom domain?). Set SUPABASE_PROJECT_REF to the ref shown in Dashboard > Project Settings.");
 
-  console.log(`LenaDena auth emails${dryRun ? " (dry run)" : ""}\n  Project: ${ref ?? origin}`);
+  console.log(`Fairvault auth emails${dryRun ? " (dry run)" : ""}\n  Project: ${ref ?? origin}`);
   const { subjects, templates, logo } = await loadSources();
 
   const expirySeconds = (await linkExpirySeconds(ref, accessToken)) ?? DEFAULT_EXPIRY_SECONDS;

@@ -28,7 +28,7 @@ const FONT_FILES = {
 
 type FontKey = keyof typeof FONT_FILES;
 const FONT_KEYS = Object.keys(FONT_FILES) as FontKey[];
-const fontName = (key: FontKey) => `LenaDena-${key}`;
+const fontName = (key: FontKey) => `Fairvault-${key}`;
 
 /**
  * The TTFs live in src/notifications/assets/fonts. tsx runs this module from src/, the compiled worker from
@@ -327,7 +327,7 @@ function validDate(value: string): Date | undefined {
   return Number.isNaN(date.getTime()) ? undefined : date;
 }
 
-/** `LenaDena-statement-Ali-2026-11-10.pdf`: ASCII only, safe for any mail client or file system. */
+/** `Fairvault-statement-Ali-2026-11-10.pdf`: ASCII only, safe for any mail client or file system. */
 export function statementFileName(statement: Pick<StatementData, "personName" | "generatedAt">): string {
   const person = (typeof statement.personName === "string" ? statement.personName : "")
     .normalize("NFD")
@@ -335,7 +335,7 @@ export function statementFileName(statement: Pick<StatementData, "personName" | 
     .replace(/[^A-Za-z0-9]/g, "")
     .slice(0, 40);
   const date = (validDate(statement.generatedAt) ?? new Date()).toISOString().slice(0, 10);
-  return `LenaDena-statement-${person || "statement"}-${date}.pdf`;
+  return `Fairvault-statement-${person || "statement"}-${date}.pdf`;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -735,7 +735,7 @@ function drawStatement(doc: PDFKit.PDFDocument, statement: StatementData, logoPa
     doc.switchToPage(range.start + index);
     const lineY = PAGE_H - 42;
     doc.moveTo(MARGIN, lineY).lineTo(CONTENT_RIGHT, lineY).lineWidth(0.5).strokeColor(palette.line).stroke();
-    pen.text("LenaDena keeps this record for you both. It never moves money.", MARGIN, lineY + 14, { font: "regular", size: 7.5, color: palette.slate });
+    pen.text("Fairvault keeps this record for you both. It never moves money.", MARGIN, lineY + 14, { font: "regular", size: 7.5, color: palette.slate });
     pen.text(`Page ${index + 1} of ${range.count}`, CONTENT_RIGHT, lineY + 14, { font: "semibold", size: 7.5, color: palette.slate, align: "right" });
   }
 }

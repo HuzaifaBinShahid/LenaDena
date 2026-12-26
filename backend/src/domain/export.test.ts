@@ -20,8 +20,8 @@ describe("minorToDecimal", () => {
 
 describe("file names and types", () => {
   it("names the file by day and format", () => {
-    expect(exportFileName("json", new Date("2026-11-17T23:59:59Z"))).toBe("lenadena-export-2026-11-17.json");
-    expect(exportFileName("csv", new Date("2026-01-02T00:00:00Z"))).toBe("lenadena-export-2026-01-02.csv");
+    expect(exportFileName("json", new Date("2026-11-17T23:59:59Z"))).toBe("fairvault-export-2026-11-17.json");
+    expect(exportFileName("csv", new Date("2026-01-02T00:00:00Z"))).toBe("fairvault-export-2026-01-02.csv");
   });
 
   it("serves each as the right kind of file", () => {

@@ -4,7 +4,7 @@
  * The Supabase auth templates in supabase/templates/*.html use the same values; keep them in sync.
  */
 export const brand = {
-  name: "LenaDena",
+  name: "Fairvault",
   tagline: "Track what friends owe, never move money",
   /** Manrope first (the app typeface), then the system UI font of each platform. */
   font: "Manrope, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",

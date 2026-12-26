@@ -30,9 +30,9 @@ describe("Supabase auth email templates", () => {
 
   it.each(AUTH_TEMPLATE_TYPES)("%s pairs the logo with the live-text wordmark", (type) => {
     const html = byType(type);
-    expect(html).toMatch(/<img src="\{\{LOGO_URL\}\}" width="40" height="40" alt="LenaDena" style="display:block;/);
-    expect(html).toContain(">LenaDena</td>");
-    expect(html).toContain("LenaDena · Track what friends owe, never move money");
+    expect(html).toMatch(/<img src="\{\{LOGO_URL\}\}" width="40" height="40" alt="Fairvault" style="display:block;/);
+    expect(html).toContain(">Fairvault</td>");
+    expect(html).toContain("Fairvault · Track what friends owe, never move money");
   });
 
   it.each(AUTH_TEMPLATE_TYPES)("%s avoids HTML comments, which Supabase's html/template strips", (type) => {

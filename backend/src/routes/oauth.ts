@@ -34,7 +34,7 @@ export const oauthRoutes: FastifyPluginAsync<{ config: AppConfig }> = async (fas
     authorization_servers: [`${supabaseUrl.replace(/\/+$/, "")}/auth/v1`],
     bearer_methods_supported: ["header"],
     scopes_supported: ["email"],
-    resource_name: "LenaDena",
+    resource_name: "Fairvault",
   };
   for (const path of ["/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp"]) {
     fastify.get(path, { schema: { hide: true } }, async (_request, reply) => reply.header("cache-control", "public, max-age=300").send(metadata));

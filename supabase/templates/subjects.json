@@ -1,8 +1,8 @@
 {
-  "magic_link": "Your LenaDena sign-in link",
-  "confirmation": "Confirm your email for LenaDena",
-  "invite": "You're invited to LenaDena",
-  "recovery": "Reset your LenaDena password",
-  "email_change": "Confirm your new LenaDena email",
-  "reauthentication": "Your LenaDena verification code"
+  "magic_link": "Your Fairvault sign-in link",
+  "confirmation": "Confirm your email for Fairvault",
+  "invite": "You're invited to Fairvault",
+  "recovery": "Reset your Fairvault password",
+  "email_change": "Confirm your new Fairvault email",
+  "reauthentication": "Your Fairvault verification code"
 }

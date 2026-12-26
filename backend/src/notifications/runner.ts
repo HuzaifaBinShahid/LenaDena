@@ -47,7 +47,7 @@ export type RunnerDeps = {
  * and as one scheduled pass on the hosted API (`POST /internal/notifications/run`). Rows are claimed with a lock, so
  * overlapping passes never send the same email twice.
  *
- * LenaDena only emails people it was asked to. The reminders it queues by itself are the ones an owner switched on
+ * Fairvault only emails people it was asked to. The reminders it queues by itself are the ones an owner switched on
  * for a person (weekly or monthly, off by default); the older automatic group-debt reminders stay off unless
  * `ENABLE_GROUP_DEBT_REMINDERS=true`.
  */
@@ -57,7 +57,7 @@ export function createNotificationRunner(config: NotificationConfig, deps: Runne
   const log = deps.log ?? ((message: string) => void process.stdout.write(`${message}\n`));
   // Loaded once: EMAIL_LOGO_URL, or the bundled PNG as an inline CID attachment. A missing file only drops the image.
   const logo = loadEmailLogo(config.emailLogoUrl);
-  if (!logo.src) warn("email-logo.png not found; emails will show the LenaDena wordmark without the logo");
+  if (!logo.src) warn("email-logo.png not found; emails will show the Fairvault wordmark without the logo");
   const renderOptions = { ...(logo.src ? { logoSrc: logo.src } : {}), ...(config.emailLinkBaseUrl ? { linkBaseUrl: config.emailLinkBaseUrl } : {}) };
   const client = deps.client ?? createClient(config.supabaseUrl, config.supabaseSecretKey, { auth: { autoRefreshToken: false, persistSession: false } });
   const mailer: Mailer = deps.mailer ?? (config.smtpHost

@@ -19,7 +19,7 @@ describe("personMailExtras", () => {
     expect(extras.replyTo).toEqual({ name: "Huzaifa Bin Shahid", address: "huzaifa@example.com" });
     expect(extras.attachments).toHaveLength(1);
     const [pdf] = extras.attachments;
-    expect(pdf?.filename).toMatch(/^LenaDena-statement-AliRaza-2026-11-10\.pdf$/);
+    expect(pdf?.filename).toMatch(/^Fairvault-statement-AliRaza-2026-11-10\.pdf$/);
     expect(pdf?.contentType).toBe("application/pdf");
     expect(pdf?.content.subarray(0, 5).toString("latin1")).toBe("%PDF-");
   });

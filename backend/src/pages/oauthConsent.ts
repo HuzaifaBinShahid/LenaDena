@@ -2,13 +2,13 @@ import type { OAuthFailure } from "../oauth/supabaseOAuth.js";
 import { escapeHtml, renderPage, type PageContact } from "./layout.js";
 
 /**
- * The pages a person sees when an assistant (Claude, for example) asks to read their LenaDena balances. No script,
+ * The pages a person sees when an assistant (Claude, for example) asks to read their Fairvault balances. No script,
  * like the other public pages. The assistant's name comes from the assistant itself, so it is always shown as a claim,
  * next to the address the person will be sent back to.
  */
 
 const page = (contact: PageContact, title: string, body: string, head = "") =>
-  renderPage({ title, description: "Connect an assistant to your LenaDena balances.", path: "/oauth/consent", body, head: `<meta name="robots" content="noindex">${head}` }, contact);
+  renderPage({ title, description: "Connect an assistant to your Fairvault balances.", path: "/oauth/consent", body, head: `<meta name="robots" content="noindex">${head}` }, contact);
 
 const MESSAGES: Record<OAuthFailure, string> = {
   wrong_password: "That email or password isn't right.",
@@ -35,7 +35,7 @@ const hidden = (authorizationId: string) => `<input type="hidden" name="authoriz
 export function signInPage(contact: PageContact, authorizationId: string, failure?: OAuthFailure, email = ""): string {
   return page(contact, "Sign in to connect", `
 <h1>Connect an assistant</h1>
-<p>An assistant is asking to read your LenaDena balances. Sign in to see which one. Nothing is shared until you approve it on the next page.</p>
+<p>An assistant is asking to read your Fairvault balances. Sign in to see which one. Nothing is shared until you approve it on the next page.</p>
 ${failure ? `<p class="card warn" role="alert">${MESSAGES[failure]}</p>` : ""}
 <form method="post" action="/oauth/consent/sign-in">
 ${hidden(authorizationId)}

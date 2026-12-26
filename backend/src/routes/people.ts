@@ -56,7 +56,7 @@ export const peopleRoutes: FastifyPluginAsyncTypebox<PeopleRoutesOptions> = asyn
   // Emails a saved person their complete statement with a PDF, only when the owner taps send. Nothing else mails a
   // person on its own account: saving an entry or adding an address sends nothing, and reminders only go out when the
   // owner chose a schedule for that person. The limits below sit on top of the database's own 5-minute statement
-  // cooldown and its 100-emails-a-day ceiling, which stop anyone using LenaDena to mail a stranger repeatedly.
+  // cooldown and its 100-emails-a-day ceiling, which stop anyone using Fairvault to mail a stranger repeatedly.
   fastify.post("/people/:id/email", {
     config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
     schema: {
@@ -71,7 +71,7 @@ export const peopleRoutes: FastifyPluginAsyncTypebox<PeopleRoutesOptions> = asyn
     return reply.code(202).send(queued);
   });
 
-  // Emails a saved person an invite to install LenaDena. The database allows one per person per 12 hours; the
+  // Emails a saved person an invite to install Fairvault. The database allows one per person per 12 hours; the
   // tighter route limit also caps how fast one account can mail different people.
   fastify.post("/people/:id/invite", {
     config: { rateLimit: { max: 10, timeWindow: "1 minute" } },

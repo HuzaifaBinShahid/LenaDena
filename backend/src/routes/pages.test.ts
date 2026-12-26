@@ -68,7 +68,7 @@ describe("public pages", () => {
 describe("contact details", () => {
   it("shows the configured address as a mail link with a ready subject, and the operator's name", async () => {
     const app = await appWith({ supportEmail: "help@example.com", operatorName: "Example Studio" });
-    for (const [path, subject] of [["/privacy", "LenaDena%20privacy%20question"], ["/delete-account", "Delete%20my%20LenaDena%20account"]] as const) {
+    for (const [path, subject] of [["/privacy", "Fairvault%20privacy%20question"], ["/delete-account", "Delete%20my%20Fairvault%20account"]] as const) {
       const body = (await get(app, path)).body;
       expect(body).toContain(`href="mailto:help@example.com?subject=${subject}"`);
       expect(body).toContain("Example Studio");
@@ -81,7 +81,7 @@ describe("contact details", () => {
     const deletion = (await get(app, "/delete-account")).body;
     expect(privacy).not.toContain("mailto:");
     expect(privacy).toContain("not published on this page yet");
-    expect(privacy).toContain("the LenaDena team");
+    expect(privacy).toContain("the Fairvault team");
     expect(deletion).not.toContain("mailto:");
     expect(deletion).toContain("requests by email are not available right now");
     // The in-app route is still described in full.

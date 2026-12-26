@@ -17,7 +17,7 @@ describe("notification templates", () => {
   it("keeps attention messages neutral and proof-free in every tone", () => {
     for (const tone of emailTones) {
       const message = renderNotification(input({ eventType: "payment_needs_attention", tone, payload: { proofUri: "https://secret.invalid/proof", note: "Private reply text" } }));
-      expect(message.text).toContain("The recipient could not confirm this payment. Open LenaDena to review the private reply.");
+      expect(message.text).toContain("The recipient could not confirm this payment. Open Fairvault to review the private reply.");
       expect(message.subject).toBe("Payment needs attention");
       for (const body of [message.html, message.text]) {
         expect(body).not.toContain("secret.invalid");
@@ -52,14 +52,14 @@ describe("notification templates", () => {
   });
 
   it.each([
-    ["group_invite", "Join Weekend crew on LenaDena"],
+    ["group_invite", "Join Weekend crew on Fairvault"],
     ["expense_added", "New expense in Weekend crew"],
     ["debt_reminder", "Balance reminder for Weekend crew"],
     ["payment_claimed", "Payment waiting for your review"],
     ["payment_confirmed", "Payment confirmed"],
     ["payment_self_confirmed", "Payment marked settled by payer"],
     ["payment_needs_attention", "Payment needs attention"],
-    ["person_invite", "A friend invited you to LenaDena"],
+    ["person_invite", "A friend invited you to Fairvault"],
     ["something_new", "Update from Weekend crew"],
   ])("uses a specific subject for %s", (eventType, subject) => {
     expect(renderNotification(input({ eventType })).subject).toBe(subject);
@@ -122,7 +122,7 @@ describe("notification templates", () => {
     expect(invite.html).toContain('href="lenadena://invite/abc123"');
     expect(invite.html).toContain(">Join Weekend crew</a>");
     expect(invite.text).toContain("Join Weekend crew:\nlenadena://invite/abc123");
-    expect(invite.html).toContain("Open this link on the phone where LenaDena is installed");
+    expect(invite.html).toContain("Open this link on the phone where Fairvault is installed");
 
     const claimed = renderNotification(input({ eventType: "payment_claimed", payload: { settlementId: "d4c3b2a1" } }));
     expect(claimed.html).toContain('href="lenadena://settlement/d4c3b2a1"');
@@ -169,11 +169,11 @@ describe("notification templates", () => {
 
   it("puts the logo next to the wordmark, or only the wordmark without a logo", () => {
     const withLogo = renderNotification(input(), { logoSrc: "cid:email-logo@lenadena" }).html;
-    expect(withLogo).toMatch(/<img src="cid:email-logo@lenadena" width="40" height="40" alt="LenaDena" style="display:block;/);
-    expect(withLogo).toContain(">LenaDena</td>");
+    expect(withLogo).toMatch(/<img src="cid:email-logo@lenadena" width="40" height="40" alt="Fairvault" style="display:block;/);
+    expect(withLogo).toContain(">Fairvault</td>");
     const withoutLogo = renderNotification(input()).html;
     expect(withoutLogo).not.toContain("<img");
-    expect(withoutLogo).toContain(">LenaDena</td>");
+    expect(withoutLogo).toContain(">Fairvault</td>");
   });
 
   it("renders a complete email with a preheader, dark mode styles and a plain-text part", () => {
@@ -185,12 +185,12 @@ describe("notification templates", () => {
     expect(message.html).toContain("<!--[if mso]>");
     expect(message.text).not.toMatch(/<[a-z!]/i);
     expect(message.text).toContain("Review expense:\nlenadena://?tab=activity");
-    expect(message.text).toContain("LenaDena · Track what friends owe, never move money");
+    expect(message.text).toContain("Fairvault · Track what friends owe, never move money");
   });
 
   it("keeps the tone hint away from people who are only invited", () => {
     const invite = renderNotification(input({ eventType: "group_invite", recipientEmail: "ali@example.com" }));
-    expect(invite.text).toContain("someone invited ali@example.com to a group on LenaDena");
+    expect(invite.text).toContain("someone invited ali@example.com to a group on Fairvault");
     expect(invite.text).not.toContain("tone of these emails");
   });
 
@@ -201,19 +201,19 @@ describe("notification templates", () => {
 
     it("names the inviter, greets the person by the saved name and links the download", () => {
       const message = invite(full);
-      expect(message.subject).toBe("Huzaifa Bin Shahid invited you to LenaDena");
+      expect(message.subject).toBe("Huzaifa Bin Shahid invited you to Fairvault");
       expect(message.text).toContain("Hi Mani,");
-      expect(message.text).toContain("Huzaifa Bin Shahid would like you to join them on LenaDena.");
+      expect(message.text).toContain("Huzaifa Bin Shahid would like you to join them on Fairvault.");
       expect(message.text).toContain("it never moves money");
       expect(message.text).toContain("Invited by: Huzaifa Bin Shahid");
       expect(message.text).toContain("You're tracked as: Mani Ahmed");
       expect(message.html).toContain('href="https://i.loadly.io/lenadena"');
-      expect(message.html).toContain(">Get LenaDena</a>");
-      expect(message.text).toContain("Get LenaDena:\nhttps://i.loadly.io/lenadena");
+      expect(message.html).toContain(">Get Fairvault</a>");
+      expect(message.text).toContain("Get Fairvault:\nhttps://i.loadly.io/lenadena");
       expect(message.html).toContain("Paste this link into your browser");
       expect(message.text).toContain("early access: the button opens Loadly");
       expect(message.text).toContain("never moves money and never asks for bank details");
-      expect(message.text).toContain("saved mani@example.com in their LenaDena people");
+      expect(message.text).toContain("saved mani@example.com in their Fairvault people");
       expect(message.text).not.toContain("tone of these emails");
     });
 
@@ -231,7 +231,7 @@ describe("notification templates", () => {
     it("has no button without a link and asks them to get it from the inviter", () => {
       for (const downloadUrl of [null, undefined, "", "http://i.loadly.io/x", "javascript:alert(1)", "lenadena://", `https://i.loadly.io/${"x".repeat(2000)}`]) {
         const message = invite({ ...full, downloadUrl });
-        expect(message.html, String(downloadUrl)).not.toContain("Get LenaDena");
+        expect(message.html, String(downloadUrl)).not.toContain("Get Fairvault");
         expect(message.html).not.toContain("Button not working");
         expect(message.html).not.toContain("javascript:");
         expect(message.html).not.toContain('href="lenadena://');
@@ -242,7 +242,7 @@ describe("notification templates", () => {
 
     it("falls back to neutral wording without names", () => {
       const message = invite({});
-      expect(message.subject).toBe("A friend invited you to LenaDena");
+      expect(message.subject).toBe("A friend invited you to Fairvault");
       expect(message.text).toContain("Hi there,");
       expect(message.text).toContain("Ask whoever invited you for the app link");
       expect(message.text).not.toContain("tracked as");
@@ -250,7 +250,7 @@ describe("notification templates", () => {
 
     it("escapes names and keeps the subject on one line", () => {
       const message = invite({ ...full, personName: "<b>Mani</b>", inviterName: "Huz\r\nBcc: x@example.com <script>" });
-      expect(message.subject).toBe("Huz Bcc: x@example.com <script> invited you to LenaDena");
+      expect(message.subject).toBe("Huz Bcc: x@example.com <script> invited you to Fairvault");
       expect(message.html).not.toContain("<script>");
       expect(message.html).not.toContain("<b>Mani</b>");
       expect(message.html).toContain("Hi &lt;b&gt;Mani&lt;/b&gt;,");
@@ -377,7 +377,7 @@ describe("emails to a saved person", () => {
 
     it("explains why they got it and never claims to move money", () => {
       const { model } = build(eventType, payload);
-      expect(model.footer[0]).toContain("Huzaifa saved ali@example.com in their LenaDena people");
+      expect(model.footer[0]).toContain("Huzaifa saved ali@example.com in their Fairvault people");
       expect(model.footer[0]).toContain("it never moves money");
       expect(model.cta).toBeUndefined();
     });
