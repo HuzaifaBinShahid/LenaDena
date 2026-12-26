@@ -14,13 +14,13 @@ import Animated, {
 } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 import { scheduleOnRN } from "react-native-worklets";
-import { bottomWaves, SPLASH_ART, SPLASH_NAME, SPLASH_TAGLINE, SPLASH_TIMES } from "@/components/brand/splashScene";
+import { bottomWaves, SPLASH_ART, SPLASH_COLORS, SPLASH_NAME, SPLASH_TAGLINE, SPLASH_TIMES } from "@/components/brand/splashScene";
 import { motion } from "@/theme/tokens";
 
-// Launch splash: a dollar coin drops into a printer, the receipt prints, the coin comes back and the name rises.
+// Launch splash: a gold Fairvault coin drops into a printer, the receipt prints, the coin comes back and the name rises.
 // The 3D scene is a pre-rendered animation (assets/splash); the name, tagline and waves are drawn here so they stay sharp.
 //
-// The phone shows its own still splash first (a coin on the same mint). Nothing here moves until that still is gone,
+// The phone shows its own still splash first (the same coin on the same blue). Nothing here moves until that still is gone,
 // and our first picture is the same coin at the same size and place, so the coin simply starts to spin.
 
 type SplashTransitionProps = {
@@ -139,7 +139,7 @@ export function SplashTransition({ onReady, onFinish }: SplashTransitionProps) {
       Animated.View,
       { style: [styles.waves, wavesStyle] },
       <Svg width="100%" height="100%" viewBox="0 0 400 110" preserveAspectRatio="none">
-        {WAVES.map((d, index) => <Path key={d} d={d} fill="none" stroke={index % 2 ? "#C0C8EC" : "#A8E1CC"} strokeOpacity={0.6} strokeWidth={0.7} />)}
+        {WAVES.map((d, index) => <Path key={d} d={d} fill="none" stroke={SPLASH_COLORS.waves[index % 2]} strokeOpacity={0.6} strokeWidth={0.7} />)}
       </Svg>,
     ),
     <View style={styles.art}>
@@ -175,8 +175,7 @@ const styles = StyleSheet.create({
     zIndex: 50,
     elevation: 50,
     overflow: "hidden",
-    // The same mint as the phone's own still splash (app.config.ts).
-    backgroundColor: SPLASH_ART.background,
+    backgroundColor: SPLASH_COLORS.background,
   },
   // Placed from the middle of the screen, where the phone puts its still coin. A fixed size keeps both coins equal.
   art: {
@@ -202,7 +201,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   letter: {
-    color: "#1A1037",
+    color: SPLASH_COLORS.name,
     fontFamily: "Manrope_800ExtraBold",
     fontSize: 54,
     lineHeight: 70,
@@ -210,7 +209,7 @@ const styles = StyleSheet.create({
   },
   tagline: {
     marginTop: 8,
-    color: "#2D5A4C",
+    color: SPLASH_COLORS.tagline,
     fontFamily: "Manrope_700Bold",
     fontSize: 16.5,
     lineHeight: 24,

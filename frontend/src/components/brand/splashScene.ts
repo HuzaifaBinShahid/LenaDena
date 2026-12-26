@@ -3,9 +3,16 @@
 export const SPLASH_NAME = "Fairvault";
 export const SPLASH_TAGLINE = "Everyone pays their share.";
 
+/** The background is painted into the pictures and used by the phone's own still splash too (app.config.ts). */
+export const SPLASH_COLORS = {
+  background: "#BFD8FF",
+  name: "#0F2350",
+  tagline: "#2F4778",
+  waves: ["#86B0F2", "#9FBEF4"],
+} as const;
+
 /** The pre-rendered scene in screen points, and where its coin sits in the first picture. */
 export const SPLASH_ART = {
-  background: "#C9F2E2",
   width: 390,
   height: 536,
   coinX: 194.9,

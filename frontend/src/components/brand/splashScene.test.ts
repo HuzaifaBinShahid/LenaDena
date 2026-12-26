@@ -1,7 +1,7 @@
 // @ts-expect-error The app has no Node types; this file only runs in Vitest.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { bottomWaves, SPLASH_ART, SPLASH_NAME, SPLASH_TIMES } from "./splashScene";
+import { bottomWaves, SPLASH_ART, SPLASH_COLORS, SPLASH_NAME, SPLASH_TIMES } from "./splashScene";
 
 const file = (path: string) => readFileSync(new URL(`../../../${path}`, import.meta.url)) as Uint8Array;
 const text = (data: Uint8Array) => new TextDecoder().decode(data);
@@ -30,7 +30,7 @@ describe("launch splash", () => {
   it("starts from the phone's own still: same coin width, same background, in light and dark", () => {
     const config = text(file("app.config.ts"));
     expect(config).toContain(`imageWidth: ${SPLASH_ART.coinWidth}`);
-    expect(config.match(new RegExp(`backgroundColor: "${SPLASH_ART.background}"`, "g"))?.length).toBeGreaterThanOrEqual(2);
+    expect(config.match(new RegExp(`backgroundColor: "${SPLASH_COLORS.background}"`, "g"))?.length).toBeGreaterThanOrEqual(2);
     expect(config).toContain(`name: "${SPLASH_NAME}"`);
   });
 

@@ -53,13 +53,13 @@ const config: ExpoConfig = {
     permissions: voiceEnabled ? ["RECORD_AUDIO"] : [],
     blockedPermissions: blockedAndroidPermissions,
     adaptiveIcon: {
-      // Receipt printer and dollar coin on a transparent layer, kept inside the 66dp safe zone so every
-      // launcher mask (circle, squircle, rounded square) shows them whole over the mint layer.
+      // The F with a torn receipt edge on a transparent layer, kept inside the 66dp safe zone so every
+      // launcher mask (circle, squircle, rounded square) shows it whole over the blue layer.
       foregroundImage: "./assets/adaptive-icon.png",
       backgroundImage: "./assets/adaptive-background.png",
       // Android 13+ themed icons tint this silhouette.
       monochromeImage: "./assets/adaptive-monochrome.png",
-      backgroundColor: "#C9F2E2",
+      backgroundColor: "#BFD8FF",
     },
     edgeToEdgeEnabled: true,
   },
@@ -72,13 +72,13 @@ const config: ExpoConfig = {
     [
       "expo-splash-screen",
       {
-        // The first picture of the launch animation: same coin, same size, same mint (components/brand/splashScene.ts).
+        // The first picture of the launch animation: same coin, same size, same blue (components/brand/splashScene.ts).
         image: "./assets/splash-icon.png",
         imageWidth: 123,
-        backgroundColor: "#C9F2E2",
+        backgroundColor: "#BFD8FF",
         dark: {
           image: "./assets/splash-icon.png",
-          backgroundColor: "#C9F2E2",
+          backgroundColor: "#BFD8FF",
         },
       },
     ],
@@ -122,9 +122,10 @@ const config: ExpoConfig = {
       ? [[
         "expo-notifications",
         {
-          // The status-bar icon must be a white silhouette on transparent: the themed-icon layer is exactly that.
-          icon: "./assets/adaptive-monochrome.png",
-          color: "#6848E6",
+          // The status-bar icon must be a white silhouette on transparent. It has its own file because the themed-icon
+          // layer keeps a wide margin, which would leave a tiny F in the status bar.
+          icon: "./assets/notification-icon.png",
+          color: "#1C66E6",
           // Messages that arrive while the app is closed go to this channel (the app creates it, and the server names it).
           defaultChannel: "reminders",
         },

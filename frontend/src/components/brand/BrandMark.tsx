@@ -16,7 +16,7 @@ const sizes = {
 
 const TILE = require("../../../assets/brand-tile.png") as number;
 
-/** The app-icon tile (receipt printer and dollar coin) with the optional Fairvault wordmark. */
+/** The app-icon tile (the F with a torn receipt edge) with the optional Fairvault wordmark. */
 export function BrandMark({ size = "md", showName = true, tone = "dark" }: BrandMarkProps) {
   const config = sizes[size];
   return (
