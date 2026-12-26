@@ -1,13 +1,13 @@
-# LenaDena
+# Fairvault
 
-LenaDena tracks open balances between friends: what you owe, what is owed to you, and what has already been settled. Groups support shared costs and verified payments, while private individual entries work without creating a group.
+Fairvault tracks open balances between friends: what you owe, what is owed to you, and what has already been settled. Groups support shared costs and verified payments, while private individual entries work without creating a group.
 
 The repository contains two applications:
 
 - `frontend/` — Expo and React Native mobile app using NativeWind.
 - `backend/` — Node.js and Fastify API using Supabase when configured and a safe in-memory demo store otherwise.
 
-The canonical technical identifiers are `lenadena` for the Expo slug and deep-link scheme, `com.lenadena.app` for iOS and Android, and `@lenadena/*` for workspace packages. The app icon and animated splash use the shared violet LD monogram.
+The app was called LenaDena until December 2026, and the technical identifiers keep that name so installed apps and email links keep working. They are `lenadena` for the Expo slug and deep-link scheme, `com.lenadena.app` for iOS and Android, and `@lenadena/*` for workspace packages. The app icon and launch animation share the receipt printer and dollar coin.
 
 ## What is implemented
 
@@ -34,7 +34,7 @@ The canonical technical identifiers are `lenadena` for the Expo slug and deep-li
 - Private individual obligations for `I owe` and `Owed to me`, created as open and retained in Activity after being marked settled.
 - A transaction-first Activity tab with owed/owing totals and date, source, group, type, balance-side, and status filters.
 - Locally bundled Manrope typography with no font API or runtime server dependency.
-- A composed Reanimated splash with orbiting expense cues, staged wordmark reveal, progress motion, reduced-motion handling, and no runtime blur.
+- A launch animation: a coin drops into a printer, the receipt prints and the name rises; it has reduced-motion handling.
 - Supabase migration with row-level security policies.
 - Fastify route schemas, authentication hook, request IDs, rate limiting, security headers, and injection tests.
 - An SMTP notification worker with locked outbox delivery and retries. People are emailed only when the owner taps Send or has switched on a weekly or monthly reminder for them; it can run as a loop or hosted on the API behind a scheduler (see documentation/DEPLOYMENT.md).
@@ -118,7 +118,7 @@ Leave Supabase values empty and keep `AUTH_MODE=demo` in `backend/.env`. The app
 
 The frontend uses Supabase for authentication. Financial mutations go through Fastify with the bearer token. Never place the Supabase secret key in the frontend.
 
-Supabase Auth creates one profile per account. Financial rows continue to reference the immutable account ID when a user changes their display name or photo. `last_seen_at` distinguishes a recipient who has never opened LenaDena from an active recipient who still has a 72-hour review window.
+Supabase Auth creates one profile per account. Financial rows continue to reference the immutable account ID when a user changes their display name or photo. `last_seen_at` distinguishes a recipient who has never opened Fairvault from an active recipient who still has a 72-hour review window.
 
 Optional push notifications (reminders from friends, payment updates, group invitations) use Firebase Cloud Messaging: set `FIREBASE_SERVICE_ACCOUNT_JSON` in `backend/.env` and put the Android `google-services.json` at `frontend/google-services.json`. Without them everything else works and Remind falls back to sharing a message. Setup: [DEPLOYMENT.md](documentation/DEPLOYMENT.md), "Push notifications".
 
@@ -132,7 +132,7 @@ Optional push notifications (reminders from friends, payment updates, group invi
 - Expo Go does not include the speech-recognition native module. The microphone control displays a development-build prompt there without loading the unavailable package or interrupting the form.
 - The system date picker is included in Expo Go; the database and API continue to receive timezone-safe `YYYY-MM-DD` calendar values.
 - OCR runs on the device and only suggests receipt fields; the user reviews event name, event date, and amount before saving.
-- A WhatsApp image shared to LenaDena opens the import route and continues into the same expense form.
+- A WhatsApp image shared to Fairvault opens the import route and continues into the same expense form.
 - Voice, OCR, and inbound sharing need a development build. The manual workflow remains available when a native module or language model is unavailable.
 - Biometric unlock is enabled under Account → Security. Expo Go on iOS cannot use Face ID, so iOS asks for the device passcode there; Face ID, Touch ID, and Android biometrics work in a development build. In the iOS Simulator, enroll with Features → Face ID → Enrolled.
 

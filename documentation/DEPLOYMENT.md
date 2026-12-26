@@ -1,4 +1,4 @@
-# LenaDena Deployment
+# Fairvault Deployment
 
 ## Target
 
@@ -9,7 +9,7 @@
 
 ## Supabase
 
-The LenaDena Free project is provisioned in Supabase's Singapore region. Every migration through `202611170013` was checked against the database catalog on 2026-11-17. The owner applied `202611170014`, `202611170015` and `202611170016` afterwards (reported, not checked from the repository) and `202611180017_payment_push_and_health.sql` is written but not applied (see "Data export", "Group management", "Push notifications" and "Payment notifications and the health check" below). Once 0017 is applied, `GET /health/ready` names whichever migration is still missing in the log, so check it instead of querying the catalog by hand. For a fresh project apply every file in filename order; the notes that follow say what the ones that need care switch on. The Auth site URL is `lenadena://`, with `lenadena://**` in the redirect allowlist.
+The Fairvault Free project is provisioned in Supabase's Singapore region. Every migration through `202611170013` was checked against the database catalog on 2026-11-17. The owner applied `202611170014`, `202611170015` and `202611170016` afterwards (reported, not checked from the repository) and `202611180017_payment_push_and_health.sql` is written but not applied (see "Data export", "Group management", "Push notifications" and "Payment notifications and the health check" below). Once 0017 is applied, `GET /health/ready` names whichever migration is still missing in the log, so check it instead of querying the catalog by hand. For a fresh project apply every file in filename order; the notes that follow say what the ones that need care switch on. The Auth site URL is `lenadena://`, with `lenadena://**` in the redirect allowlist.
 
 `202609140005_pgcrypto_search_path.sql` (SQL editor or Supabase CLI) matters on a fresh project. Supabase keeps pgcrypto in the `extensions` schema, and until this runs every financial write function fails with `function digest(text, unknown) does not exist`.
 
@@ -111,7 +111,7 @@ Both stores ask for two public web addresses. The API serves them, with no sign-
 Set these in Vercel (Project → Settings → Environment Variables), then redeploy:
 
 - `SUPPORT_EMAIL`: the address people write to. It is shown to everyone, so use one you are happy to publish and will read. Without it the pages say no address is published yet and deletion by email is not offered. An invalid value is ignored (the API logs a warning at start) instead of stopping the API.
-- `OPERATOR_NAME` (optional): the person or company that runs the app, named on both pages. Make it match the developer name on your store listing. Without it the pages say "the LenaDena team".
+- `OPERATOR_NAME` (optional): the person or company that runs the app, named on both pages. Make it match the developer name on your store listing. Without it the pages say "the Fairvault team".
 
 Then check them in a browser (they should show your address, as a mail link) and enter the two links in the store forms:
 

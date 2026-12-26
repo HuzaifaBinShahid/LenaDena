@@ -1,11 +1,11 @@
 # Voice balance entry with Deepgram
 
-LenaDena can turn a short spoken **individual** balance into a reviewable draft. It supports a deliberately simple first version: English or Urdu is selected before recording, a short clip is transcribed by Deepgram, and the app extracts an amount, person, balance direction, type, title, and date. Nothing reaches the ledger until the user reads the draft and chooses **Save balance**.
+Fairvault can turn a short spoken **individual** balance into a reviewable draft. It supports a deliberately simple first version: English or Urdu is selected before recording, a short clip is transcribed by Deepgram, and the app extracts an amount, person, balance direction, type, title, and date. Nothing reaches the ledger until the user reads the draft and chooses **Save balance**.
 
 ## Security and data flow
 
 ```text
-Microphone → LenaDena app → authenticated LenaDena API → Deepgram transcription
+Microphone → Fairvault app → authenticated Fairvault API → Deepgram transcription
                                       ↓
                           reviewable draft in the app
                                       ↓ (only after Save balance)
@@ -14,13 +14,13 @@ Microphone → LenaDena app → authenticated LenaDena API → Deepgram transcri
 
 - `DEEPGRAM_API_KEY` stays on the Fastify server. Never place it in `frontend/.env.local`, an `EXPO_PUBLIC_*` variable, source control, a build log, or the app binary.
 - The app sends an authenticated, short audio recording to `POST /v1/voice/transcribe`; the server forwards the in-memory clip to Deepgram and returns text only.
-- Audio is not written to the LenaDena database, Storage, or an app ledger record. The server keeps it only while forwarding that request.
+- Audio is not written to the Fairvault database, Storage, or an app ledger record. The server keeps it only while forwarding that request.
 - The server sends saved person and group names as optional recognition hints, never account IDs, amounts, balances, or transaction history.
 - Transcription is rate limited to 20 requests per signed-in user per minute. Financial writes remain protected by the existing normal confirmation and idempotent transaction path.
 
 ## Configure the key
 
-1. In the Deepgram Console, create an API key for the LenaDena backend.
+1. In the Deepgram Console, create an API key for the Fairvault backend.
 2. In your existing ignored `backend/.env`, add this one line and replace the placeholder locally:
 
    ```dotenv
@@ -56,7 +56,7 @@ English examples:
 - “I owe Ali 500 rupees for chai.”
 - “I lent Sara fifteen hundred cash for books yesterday.”
 
-The first should create an outgoing expense; the second an incoming loan dated yesterday. If a name is already saved in People, LenaDena matches it case-insensitively. A new recognized name remains reviewable and follows the normal create-person-on-save behavior.
+The first should create an outgoing expense; the second an incoming loan dated yesterday. If a name is already saved in People, Fairvault matches it case-insensitively. A new recognized name remains reviewable and follows the normal create-person-on-save behavior.
 
 ## What the parser intentionally does not guess
 
@@ -70,8 +70,8 @@ Version one is for private individual balances, not group expense splitting. Use
 | --- | --- |
 | “Voice transcription is not configured” | Add `DEEPGRAM_API_KEY` to the backend environment and restart/redeploy the API. |
 | 401/403 from Deepgram | Create or replace the server key in Deepgram Console; do not put it in the app. |
-| “LenaDena can't reach its server” | Verify `EXPO_PUBLIC_API_URL` is reachable from the phone and the backend CORS/network configuration accepts the app. |
-| Microphone permission denied | Enable Microphone for LenaDena in the device settings, then try again. |
+| “Fairvault can't reach its server” | Verify `EXPO_PUBLIC_API_URL` is reachable from the phone and the backend CORS/network configuration accepts the app. |
+| Microphone permission denied | Enable Microphone for Fairvault in the device settings, then try again. |
 | The draft has missing or incorrect details | Use **Edit in form**. Do not save until the amount, direction, person, date, and purpose are correct. |
 | The feature is absent or the app crashes in Expo Go | Install a newly built development/distribution APK; Expo Audio requires a native build. |
 
