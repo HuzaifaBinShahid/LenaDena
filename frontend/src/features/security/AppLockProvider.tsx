@@ -224,7 +224,7 @@ export function AppLockProvider({ children, canPrompt }: AppLockProviderProps) {
     if (authenticating.current) return { ok: false, reason: "cancelled" };
     authenticating.current = true;
     try {
-      const result = await readBiometricCredential("Sign in to LenaDena");
+      const result = await readBiometricCredential("Sign in to Fairvault");
       if (result.ok) {
         markVerified(result.credential.email.toLowerCase());
         return { ok: true, credential: result.credential };
@@ -245,7 +245,7 @@ export function AppLockProvider({ children, canPrompt }: AppLockProviderProps) {
     if (!current?.available) return { ok: false, reason: "unavailable" };
     authenticating.current = true;
     try {
-      const saved = await saveBiometricCredential({ email, password }, `Turn on ${current.label} sign-in for LenaDena`);
+      const saved = await saveBiometricCredential({ email, password }, `Turn on ${current.label} sign-in for Fairvault`);
       if (!saved.ok) return { ok: false, reason: saved.cancelled ? "cancelled" : "failed", error: saved.error };
       const account = { email: email.trim().toLowerCase(), name: name.trim() || email.split("@")[0] || email };
       await saveRememberedAccount(account);
@@ -262,7 +262,7 @@ export function AppLockProvider({ children, canPrompt }: AppLockProviderProps) {
     if (!rememberedAccount || rememberedAccount.email.toLowerCase() !== email.trim().toLowerCase()) return;
     authenticating.current = true;
     try {
-      const saved = await saveBiometricCredential({ email, password }, "Update your LenaDena sign-in");
+      const saved = await saveBiometricCredential({ email, password }, "Update your Fairvault sign-in");
       // A real failure leaves nothing reliable stored, so start over. Backing out of the prompt changes nothing:
       // the old password is stale, and the next sign-in with it clears itself.
       if (!saved.ok && !saved.cancelled) await forgetBiometricSignIn();
@@ -282,7 +282,7 @@ export function AppLockProvider({ children, canPrompt }: AppLockProviderProps) {
 
   const unlock = useCallback(async (): Promise<UnlockResult> => {
     try {
-      const result = await verifyOwner("Unlock LenaDena");
+      const result = await verifyOwner("Unlock Fairvault");
       if (!result.success) return { ok: false, error: result.error };
       markVerified(verificationKey);
       backgroundedAt.current = null;
@@ -318,7 +318,7 @@ export function AppLockProvider({ children, canPrompt }: AppLockProviderProps) {
     if (enabled && !current?.available) return { ok: false, reason: "unavailable" };
     const label = current?.label ?? "app lock";
     // Turning the lock off also needs the owner, so an unlocked phone cannot silently remove it.
-    const result = await verifyOwner(enabled ? `Turn on ${label} for LenaDena` : `Turn off ${label} for LenaDena`);
+    const result = await verifyOwner(enabled ? `Turn on ${label} for Fairvault` : `Turn off ${label} for Fairvault`);
     if (!result.success) {
       // A phone whose passcode was removed can never pass the check; let its owner switch the lock off.
       if (!enabled && isMissingDeviceCredential(result.error) && await turnOffWithoutCredential()) return { ok: true };
@@ -449,7 +449,7 @@ export function AppLockProvider({ children, canPrompt }: AppLockProviderProps) {
           visible={Boolean(offer) && !showLock}
           icon={capability?.kind === "face" ? "face-id" : "finger-print"}
           title={`Sign in with ${offerLabel} next time?`}
-          detail={`Skip typing your password: LenaDena checks it's you with your ${capability?.kind === "face" ? "face" : "fingerprint"}. Your password stays locked in your phone's secure storage, and you can turn this off in Settings.`}
+          detail={`Skip typing your password: Fairvault checks it's you with your ${capability?.kind === "face" ? "face" : "fingerprint"}. Your password stays locked in your phone's secure storage, and you can turn this off in Settings.`}
           confirmLabel={`Use ${offerLabel}`}
           cancelLabel="Not now"
           loading={offerBusy}

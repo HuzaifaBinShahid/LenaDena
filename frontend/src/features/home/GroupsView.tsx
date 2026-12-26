@@ -41,7 +41,7 @@ export const GroupsView = memo(function GroupsView(_props: HomeTabProps) {
   const detail = planState === "loading"
     ? "Loading your circles"
     : planState === "offline"
-      ? "Your circles will show once LenaDena reconnects."
+      ? "Your circles will show once Fairvault reconnects."
       : groups.length > 1
         ? "Swipe cards to switch groups"
         : groups.length === 1

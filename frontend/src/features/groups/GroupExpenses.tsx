@@ -70,7 +70,7 @@ export function GroupExpenses({ group, planState, rows, currentUserId, mode, onI
   } else if (planState === "offline" && !group) {
     content = (
       <LedgerList>
-        <EmptyState variant="inset" icon="alert-circle" title="Waiting for LenaDena" detail="Your expenses will appear once LenaDena reconnects." />
+        <EmptyState variant="inset" icon="alert-circle" title="Waiting for Fairvault" detail="Your expenses will appear once Fairvault reconnects." />
       </LedgerList>
     );
   } else if (!group) {
@@ -107,7 +107,7 @@ export function GroupExpenses({ group, planState, rows, currentUserId, mode, onI
           icon="file-text"
           illustration="expenses"
           title={`No expenses in ${name} yet`}
-          detail="Add the first shared cost. LenaDena splits it and keeps track of who owes whom."
+          detail="Add the first shared cost. Fairvault splits it and keeps track of who owes whom."
           action={{ label: "Add expense", icon: "plus", onPress: addExpense }}
         />
       </LedgerList>

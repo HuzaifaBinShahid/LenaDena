@@ -49,7 +49,7 @@ export async function exportMyData(format: ExportFormat): Promise<ExportResult> 
   if (!(await Sharing.isAvailableAsync())) return "unavailable";
   await Sharing.shareAsync(file.uri, {
     mimeType,
-    dialogTitle: "Your LenaDena records",
+    dialogTitle: "Your Fairvault records",
     UTI: format === "csv" ? "public.comma-separated-values-text" : "public.json",
   });
   return "shared";

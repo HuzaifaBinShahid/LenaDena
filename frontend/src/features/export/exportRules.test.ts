@@ -3,12 +3,12 @@ import { EXPORT_CHOICES, exportFileName, exportMimeType, isExportFileName } from
 
 describe("exportFileName", () => {
   it("names the file by the phone's own date and the format", () => {
-    expect(exportFileName("csv", new Date(2026, 10, 17, 23, 59))).toBe("lenadena-export-2026-11-17.csv");
-    expect(exportFileName("json", new Date(2026, 0, 2, 0, 5))).toBe("lenadena-export-2026-01-02.json");
+    expect(exportFileName("csv", new Date(2026, 10, 17, 23, 59))).toBe("fairvault-export-2026-11-17.csv");
+    expect(exportFileName("json", new Date(2026, 0, 2, 0, 5))).toBe("fairvault-export-2026-01-02.json");
   });
 
   it("pads single-digit months and days", () => {
-    expect(exportFileName("csv", new Date(2026, 2, 5))).toBe("lenadena-export-2026-03-05.csv");
+    expect(exportFileName("csv", new Date(2026, 2, 5))).toBe("fairvault-export-2026-03-05.csv");
   });
 });
 
@@ -21,9 +21,9 @@ describe("exportMimeType", () => {
 
 describe("isExportFileName", () => {
   it("recognises only this feature's own files, so cleaning up never touches anything else", () => {
-    expect(isExportFileName("lenadena-export-2026-11-17.csv")).toBe(true);
+    expect(isExportFileName("fairvault-export-2026-11-17.csv")).toBe(true);
     expect(isExportFileName("lenadena-export-2026-11-17.json")).toBe(true);
-    for (const other of ["receipt.jpg", "lenadena-export.csv", "lenadena-export-2026-11-17.csv.bak", "my-lenadena-export-2026-11-17.csv", "lenadena-export-2026-11-17.txt", ""]) {
+    for (const other of ["receipt.jpg", "fairvault-export.csv", "fairvault-export-2026-11-17.csv.bak", "my-fairvault-export-2026-11-17.csv", "fairvault-export-2026-11-17.txt", ""]) {
       expect(isExportFileName(other)).toBe(false);
     }
   });

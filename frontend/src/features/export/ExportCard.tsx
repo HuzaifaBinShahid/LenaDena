@@ -33,7 +33,7 @@ export function ExportCard({ onClose }: { onClose: () => void }) {
     <View className="gap-4 rounded-[24px] border border-line bg-raised p-4">
       <View>
         <Text className="text-lg font-bold text-ink">Export my data</Text>
-        <Text className="mt-1 text-sm leading-5 text-slate">Your own records, made from what LenaDena keeps about you. Other people appear by name only. Photos and receipt images aren't included.</Text>
+        <Text className="mt-1 text-sm leading-5 text-slate">Your own records, made from what Fairvault keeps about you. Other people appear by name only. Photos and receipt images aren't included.</Text>
       </View>
       {EXPORT_CHOICES.map((choice) => (
         <View key={choice.format} className="gap-2">

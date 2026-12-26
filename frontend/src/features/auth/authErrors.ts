@@ -89,7 +89,7 @@ export function describeAuthError(error: unknown, context: AuthContext): AuthErr
     case "reauthenticate":
       return { kind, title, message: "For your security, sign out and sign in again, then try once more." };
     case "network":
-      return { kind, title, message: "LenaDena can't reach its server. Check your connection and try again." };
+      return { kind, title, message: "Fairvault can't reach its server. Check your connection and try again." };
     default: {
       const detail = text(shape(error).message).trim();
       return { kind, title, message: detail && detail.length <= 140 ? detail : "Something went wrong. Please try again." };

@@ -18,7 +18,7 @@ export type Member = {
   createdAt?: string;
 };
 
-/** Someone the user tracks individual balances with (not necessarily a LenaDena user). */
+/** Someone the user tracks individual balances with (not necessarily a Fairvault user). */
 export type Person = {
   id: string;
   name: string;
@@ -27,7 +27,7 @@ export type Person = {
   avatarUrl?: string;
   /** Storage path of their photo, kept so an edit can leave it unchanged. */
   avatarPath?: string;
-  /** Left over from when LenaDena emailed on new entries. It no longer does anything. */
+  /** Left over from when Fairvault emailed on new entries. It no longer does anything. */
   emailUpdates?: boolean;
   /** Weekly or monthly emails of what is still open; off unless chosen. */
   reminderFrequency?: ReminderFrequency;
@@ -36,7 +36,7 @@ export type Person = {
 
 export type ReminderFrequency = "off" | "weekly" | "monthly";
 
-/** Saving an entry never sends an email: LenaDena only emails a person when you tap Send. */
+/** Saving an entry never sends an email: Fairvault only emails a person when you tap Send. */
 export type CreatedPersonalTransaction = {
   id: string;
 };

@@ -73,7 +73,7 @@ function HistoryNotice({ filters, olderCount, loading, offline, noTransactions, 
       <EmptyState
         icon="alert-circle"
         title="History unavailable"
-        detail="Your history will appear once LenaDena reconnects."
+        detail="Your history will appear once Fairvault reconnects."
         action={{ label: "Try again", onPress: onRetry }}
       />
     );

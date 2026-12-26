@@ -77,7 +77,7 @@ export default function PersonScreen() {
               variant="inset"
               icon="alert-circle"
               title="Couldn't load this person"
-              detail="Their balance and history show up once LenaDena reconnects."
+              detail="Their balance and history show up once Fairvault reconnects."
               action={{ label: "Try again", onPress: () => void refresh() }}
             />
           </LedgerList>

@@ -36,7 +36,7 @@ export function ActivityCategories({ filters, categories, loading, offline, noTr
   const detail = loading
     ? "By source · loading"
     : offline
-      ? "Sources show up once LenaDena reconnects."
+      ? "Sources show up once Fairvault reconnects."
       : noTransactions
         ? "By source · nothing recorded yet"
         : `By source · ${phrase} · ${currency}`;

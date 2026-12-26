@@ -96,7 +96,7 @@ export default function GroupMembersScreen() {
     setBusy("invite");
     try {
       await inviteByEmail(group.id, email.trim());
-      toast.success("Invitation sent", `${email.trim()} will get an email. If they already use LenaDena, they can also answer it in the app.`);
+      toast.success("Invitation sent", `${email.trim()} will get an email. If they already use Fairvault, they can also answer it in the app.`);
       setEmail("");
       setEmailTouched(false);
       await load();
@@ -240,7 +240,7 @@ export default function GroupMembersScreen() {
         <View className="gap-3 rounded-[24px] border border-line bg-raised p-4">
           <View>
             <Text className="text-lg font-bold text-ink">Add someone</Text>
-            <Text className="mt-1 text-xs leading-5 text-slate">Type their email. They get an email, and if they already use LenaDena the invitation also appears in their app, where they accept it. Nobody is added without saying yes.</Text>
+            <Text className="mt-1 text-xs leading-5 text-slate">Type their email. They get an email, and if they already use Fairvault the invitation also appears in their app, where they accept it. Nobody is added without saying yes.</Text>
           </View>
           <Field label="Email address" required error={emailError}>
             <Input value={email} onChangeText={setEmail} placeholder="friend@example.com" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} leadingIcon="mail" invalid={Boolean(emailError)} />

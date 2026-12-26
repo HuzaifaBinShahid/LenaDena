@@ -11,7 +11,7 @@ function formatMoney(minor: number, currency: string): string {
   return formatAppMoney(minor, currency).replace(/\u00a0/g, " ");
 }
 
-const SIGNATURE = "_Sent via LenaDena_";
+const SIGNATURE = "_Sent via Fairvault_";
 /** A statement lists at most this many open entries; the rest, and the settled ones, are only counted. */
 const MAX_OPEN_LINES = 20;
 
@@ -75,7 +75,7 @@ export function entryShareTitle({ entry, personName }: EntryShareInput): string 
  *   > *I owe you Rs 1,350*
  *   > Rs 500 of Rs 1,850 paid        (only once something has been paid)
  *
- *   _Sent via LenaDena_
+ *   _Sent via Fairvault_
  */
 export function buildEntryShareMessage({ entry }: Pick<EntryShareInput, "entry">): string {
   const total = formatMoney(entry.amountMinor, entry.currency);
@@ -123,7 +123,7 @@ export function statementShareTitle({ person, now }: Pick<StatementShareInput, "
  *   - Camera rental · you owe *Rs 4,500*
  *   - Coffee money · I owe *Rs 1,350*
  *
- *   _1 settled · Sent via LenaDena_
+ *   _1 settled · Sent via Fairvault_
  */
 export function buildStatementShareMessage({ person, entries, now }: StatementShareInput): string {
   const sorted = [...entries].sort((left, right) => right.eventDate.localeCompare(left.eventDate) || right.createdAt.localeCompare(left.createdAt));
@@ -150,6 +150,6 @@ export function buildStatementShareMessage({ person, entries, now }: StatementSh
     if (open.length > MAX_OPEN_LINES) lines.push(`…and ${open.length - MAX_OPEN_LINES} more open entries`);
   }
 
-  lines.push("", settled > 0 ? `_${settled} settled · Sent via LenaDena_` : SIGNATURE);
+  lines.push("", settled > 0 ? `_${settled} settled · Sent via Fairvault_` : SIGNATURE);
   return lines.join("\n");
 }

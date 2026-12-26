@@ -102,7 +102,7 @@ function ModeLink({ form }: { form: AuthForm }) {
       disabled={form.busy}
       hitSlop={8}
       accessibilityRole="button"
-      accessibilityLabel={back ? "Back to sign in" : signup ? "Have an account? Sign in" : "New to LenaDena? Sign up"}
+      accessibilityLabel={back ? "Back to sign in" : signup ? "Have an account? Sign in" : "New to Fairvault? Sign up"}
       pressableStyle={styles.modeLink}
     >
       <Text className="text-[10.5px] font-semibold uppercase tracking-[1.4px] text-white/60">
@@ -340,7 +340,7 @@ function AuthPanel({ form, headingSize }: { form: AuthForm; headingSize: number 
         Animated.View,
         { layout },
         <Text className="mt-5 text-[11.5px] leading-[17px] text-white/55">
-          LenaDena only keeps the tab. It <Text className="text-[11.5px] font-semibold text-lavender">never holds or moves your money</Text>.
+          Fairvault only keeps the tab. It <Text className="text-[11.5px] font-semibold text-lavender">never holds or moves your money</Text>.
         </Text>,
       )}
     </View>
@@ -348,7 +348,7 @@ function AuthPanel({ form, headingSize }: { form: AuthForm; headingSize: number 
 }
 
 function Footer() {
-  return <Text className="mt-8 text-center text-[10px] font-semibold uppercase tracking-[1.6px] text-white/30">© {new Date().getFullYear()} LenaDena</Text>;
+  return <Text className="mt-8 text-center text-[10px] font-semibold uppercase tracking-[1.6px] text-white/30">© {new Date().getFullYear()} Fairvault</Text>;
 }
 
 const styles = StyleSheet.create({

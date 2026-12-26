@@ -82,14 +82,14 @@ export function useAuthForm(next: string | undefined) {
   }, []);
 
   const demoNotice = useCallback(() => {
-    toast.info("Demo mode", "Supabase isn't configured, so LenaDena opens the demo account.");
+    toast.info("Demo mode", "Supabase isn't configured, so Fairvault opens the demo account.");
     router.replace("/");
   }, [toast]);
 
   const welcome = useCallback((session: Session, address: string, created: boolean) => {
     const display = nameOf(session, address);
     toast.success(
-      created ? `Welcome to LenaDena, ${firstName(display)}` : `Welcome back, ${firstName(display)}`,
+      created ? `Welcome to Fairvault, ${firstName(display)}` : `Welcome back, ${firstName(display)}`,
       created ? "Your account is ready. Add your first balance whenever you like." : undefined,
     );
     return display;
@@ -111,7 +111,7 @@ export function useAuthForm(next: string | undefined) {
           showConfirmEmail(result.email);
           return;
         }
-        toast.success(`Welcome to LenaDena, ${firstName(name)}`, "Your account is ready. Add your first balance whenever you like.");
+        toast.success(`Welcome to Fairvault, ${firstName(name)}`, "Your account is ready. Add your first balance whenever you like.");
         void offerBiometricSignIn({ email, name: name.trim(), password });
         return;
       }

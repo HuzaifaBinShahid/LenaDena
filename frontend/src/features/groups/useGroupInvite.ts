@@ -27,7 +27,7 @@ export function useGroupInvite(group?: Group): { invite: () => Promise<void>; in
       const link = await createInvite(groupId);
       await runWithoutLocking(() => Share.share({
         title: `Join ${groupName}`,
-        message: `Join ${groupName} on LenaDena: ${link.url}`,
+        message: `Join ${groupName} on Fairvault: ${link.url}`,
       }));
     } catch (error) {
       toast.error("Couldn't create an invite", errorMessage(error));

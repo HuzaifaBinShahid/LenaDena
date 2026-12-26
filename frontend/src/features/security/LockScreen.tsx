@@ -102,7 +102,7 @@ export function LockScreen({ capability, canPrompt, onUnlock, onTurnOff, onSignO
               {firstName}
             </Text>
           ) : null}
-          <Text className="mt-4 text-[13px] font-semibold text-white/80">LenaDena is locked to keep your balances private.</Text>
+          <Text className="mt-4 text-[13px] font-semibold text-white/80">Fairvault is locked to keep your balances private.</Text>
           <View style={styles.actions}>
             <Button label={`Unlock with ${label}`} icon={glyph} variant="gradient" size="lg" fullWidth loading={busy} onPress={attemptUnlock} />
             {credentialMissing ? <Button label="Turn off app lock" icon="lock-closed" variant="glass" fullWidth disabled={busy} onPress={turnOff} /> : null}

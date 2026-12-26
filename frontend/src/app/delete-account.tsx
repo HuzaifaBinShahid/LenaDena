@@ -74,7 +74,7 @@ export default function DeleteAccountScreen() {
       setDone(true);
       // The password kept for Face ID or fingerprint sign-in belongs to an account that no longer exists.
       await disableBiometricSignIn().catch(() => undefined);
-      toast.success("Your account is deleted", "Your data has been removed. Thank you for trying LenaDena.");
+      toast.success("Your account is deleted", "Your data has been removed. Thank you for trying Fairvault.");
       goToSignIn();
     } catch (error) {
       const auth = describeAuthError(error, "sign_in");
@@ -100,7 +100,7 @@ export default function DeleteAccountScreen() {
             <Icon name="alert-circle" size={20} color={c.coral} />
             <Text className="text-[15px] font-bold text-ink">This can't be undone</Text>
           </View>
-          <Text className="text-[13px] leading-5 text-slate">Deleting your account removes you from LenaDena for good, and signs you out on every phone.</Text>
+          <Text className="text-[13px] leading-5 text-slate">Deleting your account removes you from Fairvault for good, and signs you out on every phone.</Text>
         </View>
 
         <View className="gap-2.5">

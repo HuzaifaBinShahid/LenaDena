@@ -13,7 +13,7 @@ describe("chartMessage", () => {
   });
 
   it("explains being offline or new before anything else", () => {
-    expect(chartMessage({ ...base, offline: true, noTransactions: true }).overlay?.title).toBe("Can't reach LenaDena");
+    expect(chartMessage({ ...base, offline: true, noTransactions: true }).overlay?.title).toBe("Can't reach Fairvault");
     expect(chartMessage({ ...base, noTransactions: true, chartFilters: 1 }).overlay?.title).toBe("No activity yet");
   });
 

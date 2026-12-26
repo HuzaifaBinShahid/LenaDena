@@ -89,7 +89,7 @@ export default function GroupDetailScreen() {
             </LedgerList>
           ) : offline ? (
             <LedgerList>
-              <EmptyState variant="inset" icon="alert-circle" title="Waiting for LenaDena" detail="Your expenses will appear once LenaDena reconnects." />
+              <EmptyState variant="inset" icon="alert-circle" title="Waiting for Fairvault" detail="Your expenses will appear once Fairvault reconnects." />
             </LedgerList>
           ) : (
             <EmptyState

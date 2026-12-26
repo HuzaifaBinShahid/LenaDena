@@ -7,7 +7,7 @@ import { isHistoryPersonId, personFirstName } from "@/features/people/people";
 import { usePersonInvite } from "@/features/people/usePersonInvite";
 
 /**
- * Invite them to LenaDena: share a message from any app (anyone, saved or not), or have LenaDena email them (saved
+ * Invite them to Fairvault: share a message from any app (anyone, saved or not), or have Fairvault email them (saved
  * people with an email; one invite every 12 hours). Names remembered only from past entries can share but not email.
  */
 export function PersonInvite({ person }: { person: Person }) {
@@ -22,7 +22,7 @@ export function PersonInvite({ person }: { person: Person }) {
   return (
     <View style={styles.invite}>
       <InviteCard
-        title={`Invite ${first} to LenaDena`}
+        title={`Invite ${first} to Fairvault`}
         footnote={remembered ? `To email ${first} an invite, save them with their email first.` : undefined}
       >
         {remembered ? null : (
@@ -35,7 +35,7 @@ export function PersonInvite({ person }: { person: Person }) {
               ? "Add their email in Edit to send one."
               : sent
                 ? `Sent to ${address}. You can send another in 12 hours.`
-                : `LenaDena emails ${address} how to get the app.`}
+                : `Fairvault emails ${address} how to get the app.`}
             trailing={(
               <Button
                 label={sent ? "Sent" : "Send"}
@@ -44,7 +44,7 @@ export function PersonInvite({ person }: { person: Person }) {
                 variant={sent ? "secondary" : "primary"}
                 loading={emailing}
                 disabled={!address || sent}
-                accessibilityHint={address ? `Emails ${first} an invite to LenaDena` : "Add their email first"}
+                accessibilityHint={address ? `Emails ${first} an invite to Fairvault` : "Add their email first"}
                 onPress={async () => {
                   if (await email(person)) setSentKey(key);
                 }}

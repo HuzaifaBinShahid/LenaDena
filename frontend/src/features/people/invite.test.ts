@@ -7,7 +7,7 @@ describe("buildInviteMessage", () => {
   it("builds a structured message with first names and the download link", () => {
     expect(buildInviteMessage({ personName: "  Mani Ahmed ", inviterName: "Huzaifa Bin Shahid", downloadUrl: LINK })).toBe(
       "Hi Mani! 👋\n\n"
-        + "Huzaifa invited you to LenaDena — the app we use to keep track of what we owe each other. It never moves money; it just keeps the tab clear for both of us.\n\n"
+        + "Huzaifa invited you to Fairvault — the app we use to keep track of what we owe each other. It never moves money; it just keeps the tab clear for both of us.\n\n"
         + `📲 Get the Android app: ${LINK}\n\n`
         + "See you there!",
     );
@@ -24,7 +24,7 @@ describe("buildInviteMessage", () => {
 
   it("reads naturally without names", () => {
     const message = buildInviteMessage({ personName: "", inviterName: undefined, downloadUrl: undefined });
-    expect(message.startsWith("Hi! 👋\n\nYou're invited to LenaDena — ")).toBe(true);
+    expect(message.startsWith("Hi! 👋\n\nYou're invited to Fairvault — ")).toBe(true);
     expect(message).toContain("📲 Ask me for the app link.");
     expect(message).not.toMatch(/undefined|null/);
   });
@@ -38,8 +38,8 @@ describe("buildInviteMessage", () => {
 
 describe("invite helpers", () => {
   it("titles the share with the inviter's first name", () => {
-    expect(inviteShareTitle("Huzaifa Bin Shahid")).toBe("Huzaifa invited you to LenaDena");
-    expect(inviteShareTitle("")).toBe("You're invited to LenaDena");
+    expect(inviteShareTitle("Huzaifa Bin Shahid")).toBe("Huzaifa invited you to Fairvault");
+    expect(inviteShareTitle("")).toBe("You're invited to Fairvault");
   });
 
   it("accepts only plain https download links", () => {

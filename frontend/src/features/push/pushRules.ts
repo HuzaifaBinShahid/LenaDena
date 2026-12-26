@@ -53,14 +53,14 @@ export function remindOutcome(status: NudgeStatus, memberName: string): RemindOu
 export function reminderShareMessage(input: { memberName: string; amountMinor: number; currency: string; groupName: string }): string {
   const who = firstName(input.memberName);
   return [
-    who ? `Hi ${who} 👋 A friendly reminder from LenaDena:` : "A friendly reminder from LenaDena:",
+    who ? `Hi ${who} 👋 A friendly reminder from Fairvault:` : "A friendly reminder from Fairvault:",
     "",
     `💰 You owe me *${money(input.amountMinor, input.currency)}* in *${input.groupName}*.`,
     "",
     "When you can, please settle up. Thank you!",
     "",
     "━━━━━━━━━━━━━━",
-    "Shared from LenaDena · give & take, kept clear",
+    "Shared from Fairvault · give & take, kept clear",
   ].join("\n");
 }
 

@@ -44,11 +44,11 @@ describe("reminderShareMessage", () => {
     const message = reminderShareMessage({ memberName: "Hamza Ali", amountMinor: 110000, currency: "PKR", groupName: "Flat bills" });
     expect(message).toContain("Hi Hamza 👋");
     expect(message).toContain("You owe me *Rs 1,100* in *Flat bills*.");
-    expect(message).toContain("Shared from LenaDena");
+    expect(message).toContain("Shared from Fairvault");
     expect(message).not.toContain(" ");
   });
   it("has no greeting name when there is none", () => {
-    expect(reminderShareMessage({ memberName: "", amountMinor: 100, currency: "PKR", groupName: "Trip" }).startsWith("A friendly reminder from LenaDena:")).toBe(true);
+    expect(reminderShareMessage({ memberName: "", amountMinor: 100, currency: "PKR", groupName: "Trip" }).startsWith("A friendly reminder from Fairvault:")).toBe(true);
   });
 });
 

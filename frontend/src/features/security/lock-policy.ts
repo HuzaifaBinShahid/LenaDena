@@ -42,7 +42,7 @@ export function shouldLockOnResume(backgroundedAt: number, now: number, lockAfte
 }
 
 /**
- * Leaving through something LenaDena opened (photo picker, share sheet, permission dialog, the passcode
+ * Leaving through something Fairvault opened (photo picker, share sheet, permission dialog, the passcode
  * screen of a biometric prompt) gets a bounded grace period instead of an immediate lock, so returning
  * from it does not demand Face ID again, while staying away longer still locks.
  */
@@ -141,7 +141,7 @@ export const biometricCredentialModeKey = "lenadena.biometric-credential-mode.v1
 /**
  * `hardware`: the secure store itself demands a biometric to read the value, and the system destroys it when
  * a face or fingerprint is added. `gated`: the phone's biometric is too weak to guard a key (some Android face
- * unlocks), so the value sits in the encrypted store and LenaDena checks the owner before every read.
+ * unlocks), so the value sits in the encrypted store and Fairvault checks the owner before every read.
  */
 export type CredentialProtection = "hardware" | "gated";
 
