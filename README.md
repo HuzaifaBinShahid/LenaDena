@@ -7,7 +7,7 @@ The repository contains two applications:
 - `frontend/` — Expo and React Native mobile app using NativeWind.
 - `backend/` — Node.js and Fastify API using Supabase when configured and a safe in-memory demo store otherwise.
 
-The app was called LenaDena until December 2026, and the technical identifiers keep that name so installed apps and email links keep working. They are `lenadena` for the Expo slug and deep-link scheme, `com.lenadena.app` for iOS and Android, and `@lenadena/*` for workspace packages. The app icon and launch animation share the receipt printer and dollar coin.
+The app was called LenaDena until December 2026, and the technical identifiers keep that name so installed apps and email links keep working. They are `lenadena` for the Expo slug and deep-link scheme, `com.lenadena.app` for iOS and Android, and `@lenadena/*` for workspace packages. The app icon is an F with a torn receipt edge; the coin in the launch animation carries the same F.
 
 ## What is implemented
 

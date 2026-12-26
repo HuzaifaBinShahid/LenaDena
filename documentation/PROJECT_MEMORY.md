@@ -22,7 +22,7 @@ Last updated: 2026-09-14
 
 ## Repository contract
 
-- The product brand is `Fairvault`; the Expo slug and deep-link scheme are `lenadena`, the mobile application identifiers are `com.lenadena.app`, and the canonical mark is the violet `LD` monogram with a mint exchange dot.
+- The product brand is `Fairvault`; the Expo slug and deep-link scheme are `lenadena`, the mobile application identifiers are `com.lenadena.app`, and the canonical mark is a navy F with a torn receipt edge on light blue (owner, 2026-12-26).
 - `frontend/` is the Expo React Native client.
 - `backend/` is the Fastify API.
 - `supabase/` contains database migrations.
