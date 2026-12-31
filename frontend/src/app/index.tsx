@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { useLaunched } from "@/components/brand/launch";
 import { ExpenseScopeModal } from "@/components/expense/ExpenseScopeModal";
 import { TabDock, type TabDockProps } from "@/components/navigation/TabDock";
 import { Spinner } from "@/components/ui/Spinner";
@@ -42,7 +43,9 @@ export default function HomeScreen() {
   const [scopeVisible, setScopeVisible] = useState(false);
   const planState = getPlanState(plan, connection);
   const placeholder = planState === "loading" || planState === "offline";
-  const { opened, open } = useOpenedTabs(tab, !placeholder);
+  // The other tabs and the prompt wait for the launch screen to go, so it leaves smoothly.
+  const launched = useLaunched();
+  const { opened, open } = useOpenedTabs(tab, launched && !placeholder);
 
   const reviewCount = reviewsWaiting(plan);
   const dockTabs = useMemo<TabDockProps<TabKey>["tabs"]>(() => [
@@ -83,7 +86,7 @@ export default function HomeScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: c.canvas }]}>
-      <StatusBar style={homeChrome(tab, c, isDark).statusBar} />
+      <StatusBar style={launched ? homeChrome(tab, c, isDark).statusBar : "light"} />
       {TABS.map(({ key, View: TabView }) => (
         <TabPage
           key={key}
@@ -119,7 +122,7 @@ export default function HomeScreen() {
           router.push({ pathname: "/transaction/new", params: { voice: "1" } });
         }}
       />
-      <PushPrompt enabled={!placeholder && !scopeVisible} />
+      <PushPrompt enabled={launched && !placeholder && !scopeVisible} />
     </View>
   );
 }
