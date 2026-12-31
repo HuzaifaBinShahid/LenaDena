@@ -40,7 +40,7 @@ Last updated: 2026-09-14
 - `Badge` and status pills are neutral outlines with a small semantic dot; color never fills the pill.
 - All visible copy uses the shared `Text` primitive and locally bundled Manrope weights; text inputs use the same family.
 - Feature screens compose primitives and must not copy their interaction or visual states.
-- Touch feedback uses short opacity and scale transitions. The splash plays one short pre-rendered 3D scene (owner, 2026-12-26: Fairvault receipt printer) and starts only after the phone's own still splash is gone; looping loaders and large runtime blur effects are excluded.
+- Touch feedback uses short opacity and scale transitions. The launch plays one short 3D scene (owner, 2026-12-26: Fairvault receipt printer; 2026-12-30: in the app's own colours, with a slider that visibly slides). It starts only after the phone's own still is gone, and the app's screens are built only after it has played; looping loaders and large runtime blur effects are excluded.
 - `Touch` renders its `Pressable` through raw React Native creation, Reanimated styles stay on the outer animated view, and optional NativeWind classes render on a non-interactive inner view.
 - `Input` renders its `Animated.View` and `TextInput` through raw React Native creation; focus styling runs through a Reanimated shared value and never triggers a React rerender.
 - Appearance is Light, Dark, or System (default System). Dark is a full deep night-purple theme (canvas < raised < surface by lightness, hairline borders instead of shadows, brand violet shells kept); the older Dusk/Cloud/Midnight choices map to Light/Light/Dark. The sign-in and lock screens stay always-dark in both.
