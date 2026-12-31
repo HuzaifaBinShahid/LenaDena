@@ -22,7 +22,7 @@ Last updated: 2026-09-14
 
 ## Repository contract
 
-- The product brand is `Fairvault`; the Expo slug and deep-link scheme are `lenadena`, the mobile application identifiers are `com.lenadena.app`, and the canonical mark is a navy F with a torn receipt edge on light blue (owner, 2026-12-26).
+- The product brand is `Fairvault`; the Expo slug and deep-link scheme are `lenadena`, the mobile application identifiers are `com.lenadena.app`, and the canonical mark is a dark violet F with a torn receipt edge on lavender (owner; shape 2026-12-26, colours 2026-12-31).
 - `frontend/` is the Expo React Native client.
 - `backend/` is the Fastify API.
 - `supabase/` contains database migrations.
@@ -100,7 +100,7 @@ Last updated: 2026-09-14
 - Mobile navigation, design system, core screens, store, API client, share handler, speech adapter, and OCR adapter are implemented.
 - Fastify health, plan, profile, group, invite, upload, group expense, individual obligation create/settle, payment claim, recipient review, and payer-fallback routes are implemented.
 - Supabase schema, storage buckets, transactional RPCs, notification outbox, and RLS policies are implemented.
-- The hosted Fairvault Supabase project is provisioned in Singapore, every migration through `202611170013` is applied (checked against the catalog on 2026-11-17; `202611170014` to `202611170016` are written, not applied), and `lenadena://` authentication redirects are configured. Local ignored environment files point the frontend and backend to it.
+- The hosted Fairvault Supabase project is provisioned in Singapore, every migration through `202611170013` is applied (checked against the catalog on 2026-11-17), `202611170014` to `202611180017` too (the live health check says so, 2026-12-31), and `lenadena://` authentication redirects are configured. Local ignored environment files point the frontend and backend to it.
 - The API runs on Vercel (`lena-dena-backend.vercel.app`, deployed from `main`); a Render blueprint exists but is unused (card verification was declined).
 - SMTP worker, tone templates, reminder throttling, retry scheduling, and quiet-mode suppression are implemented.
 - The app-wide toast system, biometric app lock with Settings controls and the Figma-based space redesign of the auth and lock screens were added on 2026-09-14. On 2026-11-13 the email-only sign-in was replaced by password accounts with email confirmation, forgot/reset/change password and Face ID / fingerprint sign-in; the auth screen keeps its design and gains a password field, "Forgot password?" and "Check your email" views.
