@@ -1,6 +1,6 @@
-import { createElement, memo } from "react";
+import { createElement, memo, useEffect, useRef } from "react";
 import { Platform, StyleSheet, Text as NativeText, useWindowDimensions, View } from "react-native";
-import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
+import Animated, { Easing, FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import { FabButton } from "@/components/ui/FabButton";
@@ -37,8 +37,11 @@ const MIN_SLOT = 65;
 const INACTIVE = "rgba(244,240,255,0.56)";
 const ACTIVE_ICON = colors.lavender;
 const ACTIVE_LABEL = colors.white;
-/** Soft lavender pill behind the selected tab's icon, so the selection reads at a glance. */
+/** Soft lavender pill behind the selected tab's icon, so the selection reads at a glance. It slides to the tab you tap. */
 const INDICATOR = "rgba(181,165,255,0.2)";
+const PILL = { width: 52, height: 32, slide: 300 } as const;
+/** One tab: its touch area, the icon and the label under it. The pill is placed from the same numbers. */
+const ITEM = { top: 6, height: 60, icon: 26, labelGap: 4, labelLine: 14, labelScale: 1.3 } as const;
 /** Top edge of the bar: a faint white highlight on the light canvas; a lavender hairline where the shell meets the dark canvas. */
 const EDGE_LIGHT = "rgba(255,255,255,0.08)";
 const EDGE_DARK = "rgba(181,165,255,0.16)";
@@ -91,6 +94,10 @@ export function TabDock<T extends string>({ tabs, value, onChange, centerAction,
   const gap = Math.min(CENTER_GAP, Math.max(MIN_CENTER_GAP, W - 2 * sidePadding - 4 * MIN_SLOT));
   const halfWidth = Math.max(0, c - gap / 2);
 
+  const slot = Math.max(0, halfWidth - sidePadding) / 2;
+  const chosen = tabs.findIndex((tab) => tab.key === value);
+  const pillCentre = chosen < 2 ? sidePadding + slot * (chosen + 0.5) : W - sidePadding - slot * (3.5 - chosen);
+
   const [first, second, third, fourth] = tabs;
   const renderTab = (tab: DockTab<T>) => (
     <DockItem key={tab.key} tab={tab} selected={tab.key === value} barColor={barColor} onChange={onChange as (key: string) => void} />
@@ -113,6 +120,7 @@ export function TabDock<T extends string>({ tabs, value, onChange, centerAction,
       { pointerEvents: "none", style: [styles.bar, { top: RISE - 1, width: W, height: barHeight + 1 }] },
       <DockBar width={W} height={barHeight} rounded={capped} color={barColor} edge={isDark ? EDGE_DARK : EDGE_LIGHT} />,
     ),
+    <DockPill key="pill" centre={pillCentre} middle={c} fontScale={screen.fontScale} visible={chosen >= 0} />,
     // Swallows taps between items so they never reach the cards scrolling behind the bar.
     createElement(View, { style: [styles.blocker, { top: RISE }] }),
     createElement(
@@ -148,6 +156,27 @@ const DockBar = memo(function DockBar({ width, height, rounded, color, edge }: {
   );
 });
 
+/** The highlight of the selected tab. One view for the whole bar, moved on the UI thread. */
+const DockPill = memo(function DockPill({ centre, middle, fontScale, visible }: { centre: number; middle: number; fontScale: number; visible: boolean }) {
+  const x = useSharedValue(centre);
+  const lastMiddle = useRef(middle);
+  useEffect(() => {
+    // Turning the phone moves every tab: the pill goes along at once and only slides for a tap.
+    const turned = lastMiddle.current !== middle;
+    lastMiddle.current = middle;
+    x.value = turned ? centre : withTiming(centre, { duration: PILL.slide, easing: Easing.out(Easing.quad) });
+  }, [centre, middle, x]);
+  const style = useAnimatedStyle(() => ({
+    // Fades while it passes under the centre button, where the bar has its notch.
+    opacity: Math.min(1, Math.max(0, (Math.abs(x.value - middle) - 44) / 24)),
+    transform: [{ translateX: x.value - PILL.width / 2 }],
+  }));
+  if (!visible) return null;
+  const label = ITEM.labelGap + ITEM.labelLine * Math.min(fontScale, ITEM.labelScale);
+  const top = RISE + ITEM.top + (ITEM.height - ITEM.icon - label) / 2 + (ITEM.icon - PILL.height) / 2;
+  return createElement(Animated.View, { pointerEvents: "none", style: [styles.indicator, { top }, style] });
+});
+
 type DockItemProps = { tab: DockTab<string>; selected: boolean; barColor: string; onChange: (key: string) => void };
 
 /** Memoised, so a tap draws only the tab that was left and the one that was chosen. */
@@ -156,12 +185,11 @@ const DockItem = memo(function DockItem({ tab, selected, barColor, onChange }: D
   const badge = tab.badge && tab.badge > 0 ? tab.badge : 0;
   const label = badge ? `${tab.label}, ${badge} pending` : tab.label;
 
-  // Selected: filled lavender icon on a soft pill, white bold label. Unselected: muted outline icon and label.
+  // Selected: filled lavender icon over the bar's pill, white bold label. Unselected: muted outline icon and label.
   const glyph = selected
     ? createElement(
       Animated.View,
       { key: "on", entering: reduceMotion ? undefined : FadeIn.duration(150), style: styles.glyph },
-      createElement(View, { pointerEvents: "none", style: styles.indicator }),
       <Icon name={tab.activeIcon} size={24} color={ACTIVE_ICON} />,
     )
     : createElement(View, { key: "off", style: styles.glyph }, <Icon name={tab.icon} size={24} color={INACTIVE} />);
@@ -193,7 +221,7 @@ const DockItem = memo(function DockItem({ tab, selected, barColor, onChange }: D
         NativeText,
         {
           numberOfLines: 1,
-          maxFontSizeMultiplier: 1.3,
+          maxFontSizeMultiplier: ITEM.labelScale,
           style: [styles.label, selected ? styles.labelSelected : styles.labelIdle],
         },
         tab.label,
@@ -236,37 +264,36 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   item: {
-    height: 60,
-    marginTop: 6,
+    height: ITEM.height,
+    marginTop: ITEM.top,
     borderRadius: 18,
     alignItems: "center",
     justifyContent: "center",
   },
   iconBox: {
-    width: 26,
-    height: 26,
+    width: ITEM.icon,
+    height: ITEM.icon,
     alignItems: "center",
     justifyContent: "center",
   },
   glyph: {
-    width: 26,
-    height: 26,
+    width: ITEM.icon,
+    height: ITEM.icon,
     alignItems: "center",
     justifyContent: "center",
   },
   indicator: {
     position: "absolute",
-    left: -13,
-    top: -3,
-    width: 52,
-    height: 32,
-    borderRadius: 16,
+    left: 0,
+    width: PILL.width,
+    height: PILL.height,
+    borderRadius: PILL.height / 2,
     backgroundColor: INDICATOR,
   },
   label: {
-    marginTop: 4,
+    marginTop: ITEM.labelGap,
     fontSize: 11.5,
-    lineHeight: 14,
+    lineHeight: ITEM.labelLine,
   },
   labelSelected: {
     color: ACTIVE_LABEL,
