@@ -42,7 +42,7 @@ export function emailLink(contact: PageContact, subject: string, fallback: strin
 }
 
 /** The app icon, drawn inline because these pages load no images. */
-const MARK = `<svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#bfd8ff"/><path transform="translate(15.1 16.35) scale(.701)" fill="#0f2350" d="M20 10H82V30H43V42H72V61H43V87L37.25 79L31.5 87L25.75 79L20 87Z"/></svg>`;
+const MARK = `<svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#d3c9ff"/><path transform="translate(15.1 16.35) scale(.701)" fill="#1f1248" d="M20 10H82V30H43V42H72V61H43V87L37.25 79L31.5 87L25.75 79L20 87Z"/></svg>`;
 
 const STYLE = `
 :root{color-scheme:light dark;--bg:#faf9ff;--card:#ffffff;--ink:#1a1037;--slate:#5b5675;--line:#e4e0f2;--violet:#6848e6;--violet-soft:#efeaff}
