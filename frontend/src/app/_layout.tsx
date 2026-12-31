@@ -15,6 +15,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { AuthProvider, useAuth } from "@/features/auth/AuthProvider";
 import { LedgerProvider } from "@/features/ledger/LedgerProvider";
+import { LaunchedContext, useLaunched } from "@/components/brand/launch";
 import { SplashTransition } from "@/components/brand/SplashTransition";
 import { PreferencesProvider } from "@/features/preferences/PreferencesProvider";
 import { PushBridge } from "@/features/push/PushBridge";
@@ -28,9 +29,20 @@ void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 // The phone's still splash goes at once: its slow fade used to cover the start of the launch animation.
 SplashScreen.setOptions({ duration: 0, fade: false });
 
+/**
+ * playing: only the launch animation is drawn, while the account and the balances load.
+ * opening: it has played and stands still, and the first screen is put up behind it.
+ * open: it has gone.
+ * Building a screen keeps the phone too busy to draw anything else, so doing both at once hid the animation.
+ */
+type Launch = "playing" | "opening" | "open";
+
 export default function RootLayout() {
-  const [showTransition, setShowTransition] = useState(true);
-  const finishTransition = useCallback(() => setShowTransition(false), []);
+  const [launch, setLaunch] = useState<Launch>("playing");
+  const [screenReady, setScreenReady] = useState(false);
+  const openScreens = useCallback(() => setLaunch((now) => (now === "playing" ? "opening" : now)), []);
+  const markScreenReady = useCallback(() => setScreenReady(true), []);
+  const finishLaunch = useCallback(() => setLaunch("open"), []);
   const nativeSplashHidden = useRef(false);
   const [fontsLoaded, fontError] = useFonts({
     Manrope_400Regular,
@@ -64,23 +76,50 @@ export default function RootLayout() {
         {/* Avoid a keyboard-preload flash competing with the launch splash. */}
         <KeyboardProvider preload={false}>
           <ToastProvider>
-            <PreferencesProvider>
-              <AuthProvider>
-                <LedgerProvider>
-                  <AppLockProvider canPrompt={!showTransition}>
-                    <StatusBar style="auto" />
-                    <RecoveryRedirect />
-                    <PushBridge />
-                    <ThemedStack />
-                  </AppLockProvider>
-                </LedgerProvider>
-              </AuthProvider>
-            </PreferencesProvider>
-            {showTransition ? <SplashTransition onReady={hideNativeSplash} onFinish={finishTransition} /> : null}
+            <LaunchedContext.Provider value={launch === "open"}>
+              <PreferencesProvider>
+                <AuthProvider>
+                  <LedgerProvider>
+                    <AppLockProvider canPrompt={launch === "open"}>
+                      {launch === "playing" ? null : <Screens onReady={markScreenReady} />}
+                    </AppLockProvider>
+                  </LedgerProvider>
+                </AuthProvider>
+              </PreferencesProvider>
+            </LaunchedContext.Provider>
+            {launch === "open" ? null : (
+              <SplashTransition onReady={hideNativeSplash} onStill={openScreens} screenReady={screenReady} onFinish={finishLaunch} />
+            )}
           </ToastProvider>
         </KeyboardProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
+  );
+}
+
+/** Everything that needs the router. `onReady` is called once the first screen has been drawn. */
+function Screens({ onReady }: { onReady: () => void }) {
+  const { configured, ready, recovering, session } = useAuth();
+  const launched = useLaunched();
+  const pathname = usePathname();
+  // Signed out, the home route only sends on to the sign-in screen; a reset link leads to the new password. Wait for those.
+  const passingThrough = recovering ? pathname !== "/reset-password" : !session && pathname === "/";
+  const settled = !configured || (ready && !passingThrough);
+  useEffect(() => {
+    if (!settled) return;
+    let next = requestAnimationFrame(() => {
+      next = requestAnimationFrame(onReady);
+    });
+    return () => cancelAnimationFrame(next);
+  }, [onReady, settled]);
+
+  return (
+    <>
+      <StatusBar style={launched ? "auto" : "light"} />
+      <RecoveryRedirect />
+      <PushBridge />
+      <ThemedStack />
+    </>
   );
 }
 

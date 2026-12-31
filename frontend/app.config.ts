@@ -72,13 +72,13 @@ const config: ExpoConfig = {
     [
       "expo-splash-screen",
       {
-        // The first picture of the launch animation: same coin, same size, same blue (components/brand/splashScene.ts).
+        // The first picture of the launch animation: same coin, same size, same colour (components/brand/splashScene.ts).
         image: "./assets/splash-icon.png",
         imageWidth: 123,
-        backgroundColor: "#BFD8FF",
+        backgroundColor: "#1A1037",
         dark: {
           image: "./assets/splash-icon.png",
-          backgroundColor: "#BFD8FF",
+          backgroundColor: "#1A1037",
         },
       },
     ],
