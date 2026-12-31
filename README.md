@@ -34,7 +34,7 @@ The app was called LenaDena until December 2026, and the technical identifiers k
 - Private individual obligations for `I owe` and `Owed to me`, created as open and retained in Activity after being marked settled.
 - A transaction-first Activity tab with owed/owing totals and date, source, group, type, balance-side, and status filters.
 - Locally bundled Manrope typography with no font API or runtime server dependency.
-- A launch animation: a coin drops into a printer, the receipt prints and the name rises; it has reduced-motion handling.
+- A launch animation in the app's colours: a coin drops into a printer, the receipt prints while a slider slides across, and the name rises; it has reduced-motion handling.
 - Supabase migration with row-level security policies.
 - Fastify route schemas, authentication hook, request IDs, rate limiting, security headers, and injection tests.
 - An SMTP notification worker with locked outbox delivery and retries. People are emailed only when the owner taps Send or has switched on a weekly or monthly reminder for them; it can run as a loop or hosted on the API behind a scheduler (see documentation/DEPLOYMENT.md).

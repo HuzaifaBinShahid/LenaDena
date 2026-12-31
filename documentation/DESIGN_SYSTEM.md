@@ -4,7 +4,7 @@
 
 Fairvault uses a mixed dark-and-light interface: a near-black plum shell flows into saturated violet, translucent bordered surfaces create a lightweight glass effect, and pale lavender working surfaces keep financial information readable. Positive green, negative coral, and warning amber remain semantic colors rather than brand decoration.
 
-Dark mode (Light / Dark / System) turns the working surfaces into a deep night purple: canvas `#110B22`, raised cards `#1B1433`, fills `#271E45`, hairlines `#2F2653`, text `#F3EFFF` / `#A79FC3`. Surfaces rise by lightness and carry 1px hairlines because shadows vanish; semantic colours brighten (mint `#5AD6AC`, coral `#FF7E9A`, gold `#F2BD6B`); brand shells, the violet primary and white-on-violet labels stay the same. Selected states are always unmistakable: a solid violet (or coral / mint for owe / owed) pill or a 2px violet ring with a check. The logo is a navy F (`#0F2350`) with a torn receipt edge on light blue (`#BFD8FF`); the launch animation uses the same blue with a bright blue printer and a gold coin that carries the F.
+Dark mode (Light / Dark / System) turns the working surfaces into a deep night purple: canvas `#110B22`, raised cards `#1B1433`, fills `#271E45`, hairlines `#2F2653`, text `#F3EFFF` / `#A79FC3`. Surfaces rise by lightness and carry 1px hairlines because shadows vanish; semantic colours brighten (mint `#5AD6AC`, coral `#FF7E9A`, gold `#F2BD6B`); brand shells, the violet primary and white-on-violet labels stay the same. Selected states are always unmistakable: a solid violet (or coral / mint for owe / owed) pill or a 2px violet ring with a check. The logo is a dark violet F (`#1F1248`) with a torn receipt edge on lavender (`#D3C9FF`); the launch animation uses the app's own dark shell (`#1A1037`) with a violet printer, a lavender slider and a gold coin that carries the F.
 
 The home gradient must continue behind the status-bar safe area. The pale workspace overlaps the gradient with a 32-point rounded top edge, a subtle highlight, and a restrained upward shadow so the transition feels layered rather than segmented.
 
@@ -43,7 +43,7 @@ These screens follow the Login / SignUp reference, translated into Fairvault's p
 - Navigation target: four equal-width tabs in a centered floating bottom bar, each at least 58 points high.
 - Typography: bundled Manrope 400–800 weights, 26–34 point screen or financial headlines, and 13–15 point body copy.
 - Shadows: violet-tinted depth under financial heroes and floating controls; subtle elevation elsewhere.
-- Motion: 80–180 ms touch and selection feedback; a 3.2-second launch animation (pre-rendered 3D scene, name drawn live); opacity and transform only; reduced-motion aware.
+- Motion: 80–180 ms touch and selection feedback; a 3-second launch animation on the dark shell in violet, lavender and gold (3D pictures moved live, a slider that slides across and becomes a tick); opacity and transform only; reduced-motion aware.
 
 ## Color roles
 

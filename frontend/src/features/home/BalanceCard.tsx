@@ -4,13 +4,14 @@ import { ScrollView, StyleSheet, Text as NativeText, useWindowDimensions, View }
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming, type SharedValue } from "react-native-reanimated";
 import Svg, { Circle, ClipPath, Defs, G, Path, RadialGradient, Stop } from "react-native-svg";
 import { ClayCoinStack } from "@/components/brand/Clay";
+import { useLaunched } from "@/components/brand/launch";
 import { FabButton } from "@/components/ui/FabButton";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Touch } from "@/components/ui/Touch";
 import { formatMoney, formatSignedMoney } from "@/lib/format";
 import { layout } from "@/theme/layout";
 import { makeStyles, useTheme } from "@/theme/ThemeProvider";
-import { colors, motion } from "@/theme/tokens";
+import { colors } from "@/theme/tokens";
 
 export type BalancePage = {
   currency: string;
@@ -35,8 +36,6 @@ const DARK_HAIRLINE = "rgba(181,165,255,0.16)";
 
 /** The home entrance plays once per app session; PlanView remounts on every tab switch. */
 let homeIntroPlayed = false;
-/** Approximate app start. On a cold start the splash covers the home, so the entrance waits for it to finish. */
-const MODULE_LOADED_AT = Date.now();
 
 function round(value: number) {
   return Math.round(value * 100) / 100;
@@ -109,19 +108,18 @@ export function BalancePager({ pages, onAddEntry }: BalancePagerProps) {
     if (count && index > count - 1) setIndex(count - 1);
   }, [count, index]);
 
-  // One entrance per app session, decided on mount; skipped under reduced motion.
+  // One entrance per app session, decided on mount; skipped under reduced motion. It waits for the launch screen to go.
+  const launched = useLaunched();
   const [playIntro] = useState(() => !homeIntroPlayed && !reduceMotion);
   const coins = useSharedValue(playIntro ? 0 : 1);
   const fab = useSharedValue(playIntro ? 0 : 1);
   useEffect(() => {
-    if (!playIntro) return;
+    if (!playIntro || !launched) return;
     homeIntroPlayed = true;
-    const splashLeft = Math.max(0, Math.min(motion.splash, motion.splash - (Date.now() - MODULE_LOADED_AT)));
     const easing = Easing.out(Easing.cubic);
-    coins.value = withDelay(splashLeft + 80, withTiming(1, { duration: 420, easing }));
-    fab.value = withDelay(splashLeft + 200, withTiming(1, { duration: 260, easing }));
-    // Shared values are stable refs; the entrance runs once on mount.
-  }, []);
+    coins.value = withDelay(80, withTiming(1, { duration: 420, easing }));
+    fab.value = withDelay(200, withTiming(1, { duration: 260, easing }));
+  }, [coins, fab, launched, playIntro]);
 
   const onScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (!(column > 0)) return;

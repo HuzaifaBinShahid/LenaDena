@@ -3,6 +3,7 @@ import { StyleSheet } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { useLaunched } from "@/components/brand/launch";
 import { NearEndContext, useNearEndSource } from "@/components/layout/NearEnd";
 import { useTheme } from "@/theme/ThemeProvider";
 
@@ -24,7 +25,9 @@ const KEYBOARD_CLEARANCE = 72;
 export function Screen({ children, scroll = true, className = "", topColor }: ScreenProps) {
   const { colors, isDark } = useTheme();
   const { scrollProps, nearEnd } = useNearEndSource();
-  const statusBar = <StatusBar style={isDark ? "light" : "dark"} />;
+  const launched = useLaunched();
+  // The launch screen is dark: the clock and battery stay light until it has gone.
+  const statusBar = <StatusBar style={isDark || !launched ? "light" : "dark"} />;
   if (!scroll) {
     return <SafeAreaView className={`flex-1 ${className}`} style={{ backgroundColor: colors.canvas }}>{statusBar}{children}</SafeAreaView>;
   }

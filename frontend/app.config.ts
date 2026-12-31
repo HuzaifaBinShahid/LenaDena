@@ -54,12 +54,12 @@ const config: ExpoConfig = {
     blockedPermissions: blockedAndroidPermissions,
     adaptiveIcon: {
       // The F with a torn receipt edge on a transparent layer, kept inside the 66dp safe zone so every
-      // launcher mask (circle, squircle, rounded square) shows it whole over the blue layer.
+      // launcher mask (circle, squircle, rounded square) shows it whole over the lavender layer.
       foregroundImage: "./assets/adaptive-icon.png",
       backgroundImage: "./assets/adaptive-background.png",
       // Android 13+ themed icons tint this silhouette.
       monochromeImage: "./assets/adaptive-monochrome.png",
-      backgroundColor: "#BFD8FF",
+      backgroundColor: "#D3C9FF",
     },
     edgeToEdgeEnabled: true,
   },
@@ -72,13 +72,13 @@ const config: ExpoConfig = {
     [
       "expo-splash-screen",
       {
-        // The first picture of the launch animation: same coin, same size, same blue (components/brand/splashScene.ts).
+        // The first picture of the launch animation: same coin, same size, same colour (components/brand/splashScene.ts).
         image: "./assets/splash-icon.png",
         imageWidth: 123,
-        backgroundColor: "#BFD8FF",
+        backgroundColor: "#1A1037",
         dark: {
           image: "./assets/splash-icon.png",
-          backgroundColor: "#BFD8FF",
+          backgroundColor: "#1A1037",
         },
       },
     ],
@@ -125,7 +125,7 @@ const config: ExpoConfig = {
           // The status-bar icon must be a white silhouette on transparent. It has its own file because the themed-icon
           // layer keeps a wide margin, which would leave a tiny F in the status bar.
           icon: "./assets/notification-icon.png",
-          color: "#1C66E6",
+          color: "#7657F6",
           // Messages that arrive while the app is closed go to this channel (the app creates it, and the server names it).
           defaultChannel: "reminders",
         },
